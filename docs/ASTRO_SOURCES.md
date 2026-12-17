@@ -1,0 +1,12 @@
+# AstroQuiz
+
+Weryfikacja 17 grudnia 2026 r. na podstawie materiałów NASA Science. Pytania, odpowiedzi i kwestie Kenza w `src/quiz/astro.ts` są autorskie. W trakcie gry nie są pobierane żadne materiały z sieci.
+
+| Nr  | Fakt wykorzystany w grze                                                                                                                                                    | Źródło i sekcja                                                                                             |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| 1   | Czerwonawy kolor Marsa pochodzi od utlenionych minerałów żelaza.                                                                                                            | [Mars Facts](https://science.nasa.gov/mars/facts/), Namesake                                                |
+| 2   | Jowisz ma największą średnicę, około 11 ziemskich. Obraca się w około 9,9 godziny.                                                                                          | [Jupiter Facts](https://science.nasa.gov/jupiter/jupiter-facts/), Size and Distance oraz Orbit and Rotation |
+| 3   | Saturn jako jedyna planeta Układu Słonecznego ma średnią gęstość niższą od gęstości wody. Wanna to ilustracja tej różnicy.                                                  | [Saturn Facts](https://science.nasa.gov/saturn/facts/), Structure                                           |
+| 4   | Płaszczyzny równika i orbity Urana są niemal prostopadłe.                                                                                                                   | [Uranus Facts](https://science.nasa.gov/uranus/facts/), Orbit and Rotation                                  |
+| 5   | Na Wenus obrót względem gwiazd zajmuje około 243 ziemskich dni, a obieg wokół Słońca około 225. Pytanie dotyczy obrotu względem gwiazd i nie używa pojęcia doby słonecznej. | [Venus Facts](https://science.nasa.gov/venus/venus-facts/), Orbit and Rotation                              |
+| 6   | Na Tytanie pada metanowy deszcz, a jeziora zawierają ciekły metan i etan.                                                                                                   | [Titan Facts](https://science.nasa.gov/saturn/moons/titan/facts/), Potential for Life oraz Atmosphere       |

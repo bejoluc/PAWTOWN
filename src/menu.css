@@ -1,0 +1,360 @@
+.home,
+.loading {
+  position: absolute;
+  inset: 0;
+  background: #73c4fa url('/kenzo.webp') center / 100% 100% no-repeat;
+  isolation: isolate;
+}
+.loading {
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  font-weight: 1000;
+  color: white;
+  text-shadow: 0 2px 6px #17314c;
+}
+.welcome {
+  position: absolute;
+  left: 28.2%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  width: min(45vw, 82dvh);
+  text-align: center;
+}
+.logo {
+  display: block;
+  width: 100%;
+  filter: drop-shadow(0 6px 1px #303c643b);
+  transform: rotate(-4deg);
+}
+.welcome p {
+  font-size: clamp(17px, min(2.12vw, 3.8dvh), 46px);
+  color: white;
+  font-weight: 1000;
+  margin: 3.25% 0 0;
+  letter-spacing: -0.03em;
+  -webkit-text-stroke: 0.2em #314969;
+  paint-order: stroke fill;
+  text-shadow:
+    0 0.13em #314969,
+    0 0.19em 0.25em #21394e55;
+}
+.start-actions {
+  margin-top: 10%;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: clamp(15px, 2.4dvh, 34px);
+}
+.play,
+.how,
+.round {
+  border: solid #552c1d;
+  border-radius: 999px;
+  font-weight: 1000;
+  line-height: 1;
+  position: relative;
+  transition:
+    transform 0.18s ease,
+    filter 0.18s;
+}
+.play {
+  width: max(47%, 188px);
+  min-height: 53px;
+  aspect-ratio: 3.95;
+  border-width: clamp(3px, 0.3vw, 6px);
+  font-size: clamp(23px, min(2.38vw, 4.2dvh), 54px);
+  color: #522710;
+  gap: 0.4em;
+  background: linear-gradient(#ffe371 0%, #ffcb36 55%, #ffb620 100%);
+  box-shadow:
+    inset 0 0.12em 0.03em #fff5a8,
+    inset 0 -0.19em 0.03em #e98a13,
+    0 0.11em #552c1d,
+    0 0.26em 0.32em #49271760;
+  text-shadow: 0 0.055em #fff2aa;
+}
+.play svg {
+  width: 1em;
+  height: 1em;
+  transform: rotate(-14deg);
+}
+.play::before,
+.round::before {
+  content: '';
+  position: absolute;
+  left: 8%;
+  top: 13%;
+  width: 7%;
+  height: 8%;
+  background: #fffadc;
+  transform: rotate(-25deg);
+  border-radius: 100%;
+}
+.how,
+.round {
+  font-size: clamp(16px, min(1.47vw, 2.65dvh), 35px);
+  border-width: clamp(2.5px, 0.2vw, 5px);
+  background: linear-gradient(#fffef4, #fff2d6);
+  box-shadow:
+    inset 0 -0.21em #efd4a3,
+    0 0.13em #552c1d,
+    0 0.2em 0.32em #48230660;
+  color: #512f24;
+}
+.how {
+  padding: 0.68em 1.5em 0.78em;
+  gap: 0.45em;
+  min-height: 44px;
+}
+.how svg {
+  width: 1.13em;
+  height: 1.13em;
+}
+.tools {
+  position: absolute;
+  right: var(--side);
+  top: var(--top);
+  display: flex;
+  gap: clamp(10px, 1vw, 22px);
+  z-index: 3;
+}
+.round {
+  width: clamp(46px, 4vw, 82px);
+  aspect-ratio: 1;
+  padding: 0;
+  flex-shrink: 0;
+}
+.round svg {
+  width: 52%;
+  height: 52%;
+  margin-bottom: 5%;
+  stroke-width: 2.7;
+}
+.version,
+.about {
+  position: absolute;
+  bottom: var(--bottom);
+  color: white;
+  font-size: clamp(14px, 1.08vw, 24px);
+  font-weight: 900;
+  text-shadow: 0 2px 3px #201803;
+  background: #35251599;
+  border-radius: 1.8em;
+  padding: 0.44em 0.95em;
+  line-height: 1.5;
+}
+.version {
+  left: var(--side);
+}
+.about {
+  right: var(--side);
+  gap: 0.45em;
+}
+.about svg {
+  width: 1.22em;
+  height: 1.22em;
+}
+.glints {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.glints i {
+  position: absolute;
+  left: 44%;
+  top: 17%;
+  width: clamp(13px, 1.45vw, 34px);
+  aspect-ratio: 0.77;
+  background: #fffde0;
+  clip-path: polygon(50% 0, 60% 35%, 100% 50%, 60% 60%, 50% 100%, 38% 60%, 0 50%, 38% 36%);
+  animation: twinkle 4s ease-in-out infinite;
+}
+.glints i:nth-child(2) {
+  left: 10%;
+  top: 20%;
+  animation-delay: -0.9s;
+}
+.glints i:nth-child(3) {
+  left: 53%;
+  top: 29%;
+  animation-delay: -2.7s;
+  width: 1vw;
+}
+.glints i:nth-child(4) {
+  left: 60%;
+  top: 72%;
+  animation-delay: -3.3s;
+}
+.glints i:nth-child(5) {
+  left: 26%;
+  top: 84%;
+  animation-delay: -1s;
+  width: 1vw;
+}
+.glints i:nth-child(6) {
+  left: 85%;
+  top: 34%;
+  animation-delay: -2.4s;
+}
+.glints i:nth-child(7) {
+  left: 49%;
+  top: 78%;
+  animation-delay: -1.9s;
+}
+.glints i:nth-child(8) {
+  left: 63%;
+  top: 27%;
+  animation-delay: -2s;
+  width: 0.85vw;
+}
+.glints i:nth-child(9) {
+  left: 3%;
+  top: 41%;
+  animation-delay: -3.1s;
+}
+.glints i:nth-child(10) {
+  left: 96%;
+  top: 66%;
+  animation-delay: -0.7s;
+}
+@keyframes twinkle {
+  0%,
+  100%,
+  60% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media (hover: hover) {
+  .play:hover,
+  .how:hover,
+  .round:hover {
+    transform: translateY(-3px) scale(1.045);
+    filter: brightness(1.05);
+  }
+  .about:hover {
+    background: #352515dc;
+  }
+}
+.play:active,
+.how:active,
+.round:active {
+  transform: translateY(3px) scale(0.98);
+}
+@media (1/1 <= aspect-ratio < 1.47/1) {
+  .home,
+  .loading {
+    background-size: 147dvh 100%;
+    background-position: 72% center;
+  }
+  .welcome {
+    left: 27%;
+    width: 48vw;
+    top: 48%;
+  }
+}
+@media (aspect-ratio > 2/1) {
+  .home,
+  .loading {
+    background-size: 100% 110%;
+    background-position: 50% 4%;
+  }
+  .welcome {
+    top: 48%;
+  }
+  .start-actions {
+    margin-top: 6%;
+  }
+}
+@media (aspect-ratio < 1/1) {
+  .tools {
+    top: max(env(safe-area-inset-top), 12px);
+  }
+  .home,
+  .loading {
+    background-image: url('/morning.webp');
+    background-size: max(100%, 51.3dvh) 100%;
+  }
+  .welcome {
+    inset: 0;
+    transform: none;
+    width: auto;
+  }
+  .welcome h1 {
+    width: min(88vw, 42dvh);
+    margin: max(10dvh, 75px) auto 0;
+  }
+  .welcome p {
+    font-size: clamp(15px, min(4.5vw, 2.3dvh), 32px);
+    margin-top: 1.5dvh;
+  }
+  .start-actions {
+    position: absolute;
+    bottom: max(9.5dvh, 66px);
+    margin: 0;
+    left: 0;
+    right: 0;
+    gap: 1.8dvh;
+  }
+  .play {
+    width: min(68vw, 31dvh);
+    font-size: clamp(22px, 3.25dvh, 36px);
+    min-height: 50px;
+  }
+  .how {
+    font-size: clamp(15px, 2dvh, 24px);
+  }
+}
+@media (max-height: 600px) {
+  .welcome h1 {
+    margin-top: 0;
+  }
+  .tools {
+    gap: 7px;
+  }
+  .round {
+    width: 42px;
+  }
+  .version,
+  .about {
+    font-size: 12px;
+  }
+  .play {
+    min-height: 46px;
+    font-size: 20px;
+    width: 175px;
+  }
+  .how {
+    min-height: 38px;
+    font-size: 14px;
+  }
+  .start-actions {
+    margin-top: 6%;
+    gap: 12px;
+  }
+  .welcome p {
+    font-size: 15px;
+  }
+}
+@media (0.61/1 <= aspect-ratio < 1/1) {
+  .home,
+  .loading {
+    background-image: url('/valley.webp');
+    background-size: max(100%, 80dvh) 100%;
+  }
+}
+@media (max-height: 600px) and (orientation: portrait) {
+  .welcome h1 {
+    margin-top: 65px;
+    width: 34dvh;
+  }
+  .start-actions {
+    bottom: 42px;
+  }
+}

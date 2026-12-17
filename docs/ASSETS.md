@@ -1,0 +1,69 @@
+# Źródła i licencje
+
+Pliki w `public/` działają lokalnie. Podczas gry przeglądarka nie łączy się z usługami generowania grafik, z CDN ani z NASA.
+
+| Plik lub element | Źródło i obróbka |
+| --- | --- |
+| `kenzo.webp`, `morning.webp`, `valley.webp` | Tymczasowy Kenzo i panorama PawTown w trzech proporcjach. Wbudowane narzędzie OpenAI ImageGen, 17.12.2026. |
+| `pawtown.webp` | Oryginalny logotyp z przezroczystością, ta sama sesja ImageGen. |
+| `plaza.webp` | Mapa 1536 × 1024, ta sama sesja. Druga wersja ma otwarte wejście do parku. |
+| `dogs/*.webp` | Osiem postaci z przezroczystego arkusza ImageGen. Wyodrębnione do osobnych plików 288 × 288. Kolejność ras w [breeds.ts](../src/breeds.ts). |
+| Animacje, cienie i efekty dźwiękowe | Kod projektu, Phaser, CSS i Web Audio. Brak próbek audio. |
+| Nunito Variable | Lokalny pakiet `@fontsource-variable/nunito`, SIL OFL 1.1. |
+| Ikony | `lucide-react`, warunki ISC oraz MIT dla części Feather. |
+| Pytania | Opracowanie własne, [źródła faktów](ASTRO_SOURCES.md). |
+
+Wyniki generowania powstały z opisu, bez zdjęć właściciela i materiałów cudzych gier. Do eksportu WebP i podziału arkusza użyto lokalnie sharp 0.35.6. Oryginały PNG z narzędzia pozostawiono w jego katalogu, nie są potrzebne grze. Poniżej zapisano prompty. W przypadku edycji wejściem była poprzednia ilustracja danego motywu.
+
+[Informacje o prawach i licencjach dystrybucyjnych](../public/THIRD_PARTY_NOTICES.txt) trafiają także do buildu. Przed komercyjną publikacją potwierdzić warunki wykorzystania wyników generowania dla konta właściciela i sprawdzić nazwę oraz znak graficzny. Żadnej grafiki nie oznaczono jako domeny publicznej.
+
+## Prompty ImageGen
+
+### kenzo.webp
+
+```text
+Use case: illustration-story. Create the final edge-to-edge illustrated background key art for the title screen of an original cozy dog village game. 16:9 landscape panoramic composition, high resolution. NO writing, no game UI, absolutely no text or logo. It is an unbelievably charming, breezy sunny summer morning. Vivid azure sky with fluffy luminous clouds and a few fine dreamy stars. A warm whimsical storybook village in a green mountain valley below, a little sparkling river, charming small orange-roofed half-timber cottages and a landmark blue domed telescope observatory on a hill in the middle distance at center. Framing leaves at the very top corners and big foreground daisies, tiny yellow blooms, wildflowers and sunlit green grasses along bottom edge.
+VERY IMPORTANT COMPOSITION: The protagonist is ONE large lovable stylized fluffy husky, KENZO, sitting on the grassy ridge in the RIGHT THIRD, centered at x=74%, looking slightly left towards us with intelligent sparkling sky blue eyes, a lively smile showing a little pink tongue, dark navy slate fur with creamy white muzzle and white eyebrow dots, soft pink inner ears, and a flowing royal blue triangular bandana with embroidered little gold stars and a gold Saturn planet pendant around his neck. Fluffy curled tail at right. Large friendly face. His entire silhouette from ear tips at 18% to paws at 86% of canvas height, charming dynamic posture. Warm rim light. LEFT HALF is environment with lots of light open simplified sky and distant pale blue hazy hills, reserved for overlay that I will add later; horizon low. No other characters. 
+Premium modern hand-drawn 2D game splash illustration, expressive clean inked lines of varying weight, rich vibrant cel shading and painterly gouache background, bright sun dapple, saturated lively turquoise blue and spring green foliage, nostalgic beautiful hand-painted anime film atmosphere with a polished playful mascot design. High clarity, graphic readable shapes, intricate crafted details, coherent perspective, inviting, NOT 3D, no photorealism, no generic vector art.
+```
+
+### morning.webp
+
+```text
+Composition edit. Recompose this exact 2D game title illustration to a tall portrait phone wallpaper 9:19.5. Kenzo the husky with his gold Saturn charm now sits at horizontal CENTER, exactly the middle of the canvas (x 50%, y 52%) with ears at y=34% from top and paws at y=71% of total height. Keep him bright and large. Keep top third clear light blue sky space with a few clouds, keep village with observatory in background and river. Fill bottom quarter with lush sunlit meadow grass, flowers and daisies. Keep the same warm hand-illustrated style, same colors and character and grin. NO text, NO logo, no UI.
+```
+
+### valley.webp
+
+```text
+Outpaint the left and right sides of this portrait wallpaper to make a 4:5 PORTRAIT TABLET game wallpaper. This is purely a horizontal expansion. Preserve the central 65% of the image exactly as given. Extend the village, river and grassy meadow, flowers, fluffy clouds and sunlit tree details out to both sides. Keep the SAME HEIGHT AND SCALE of Kenzo the husky at x=50% in the center. Ear tips at y=31% from top, paws at y=71% as in the input image. The top 30% MUST be uninterrupted open blue sky and the lower 28% MUST be uninterrupted lush flowering meadow for future title and controls. Same polished hand drawn illustration and warm colors. NO text, NO logo, NO UI.
+```
+
+### pawtown.webp
+
+```text
+Use case: logo-brand. Design a gorgeous, iconic professionally hand-lettered game logotype reading exactly "PawTown" (capital P and T, all one word, ON ONE SINGLE LINE, baseline slightly arched). Wide 3:1 canvas. Transparent background. Only the wordmark. Bold bouncy custom chunky rounded bubble lettering, playful and joyous, first "Paw" in warm golden yellow with soft orange dimensional bottom facets, "Town" in ivory cream white with pale warm bevel, all joined by one thick dark chocolate brown outline with deeper dimensional dark chestnut bottom extrusion like a cutout sticker and a fine cream outer keyline. Charming glossy ivory glints delicately painted near letter tops. Incorporate a small chocolate paw print into the round letter o. A small tilted golden ringed Saturn planet with hand inked dark brown border floating just above the right side of the word and a few small golden four-point sparkle stars glinting near the wordmark edges. Modern polished 2D illustrated cozy game title, clear at small sizes, clean visual hierarchy. The letters should fill width and be very legible and large. No other words, no dogs, no badge, no banner, no backdrop or scene. NOT stacked.
+```
+
+### dogs/*.webp
+
+```text
+Use case: stylized-concept. A game sprite sheet with exactly 8 small adorable, expressive quadruped DOG characters on TRANSPARENT background. Wide landscape 2:1, STRICT grid 4 columns x 2 rows, 8 separate equal square cells without visible lines. One full-body stand-alone dog exactly centered in each cell with generous fully transparent even margins on each side. All the dogs are the same scale, chibi proportions with oversized cute heads and tiny bodies, seen from slightly elevated front three-quarter view looking a bit towards LEFT, STANDING ON ALL FOUR PAWS, tails raised, ears expressive, friendly smiles. Beautiful polished fully inked 2D hand drawn character art for a cozy RPG, thick dark chocolate navy outlines, vibrant warm cel shading with graphic highlights, shiny eyes with white glints, recognizable silhouettes, consistent style. Each dog has a colorful bandana. No drop shadows, no backgrounds, no words, no numbers, no border, no UI. 
+Order strictly as follows from left to right:
+FIRST ROW: 1. honey golden retriever with floppy ears and red bandana, 2. caramel orange and cream Shiba Inu with curly tail and green bandana, 3. fluffy black and white Border Collie with sky blue bandana, 4. dark navy and creamy white Husky with bright blue eyes, fluffy tail and royal blue bandana with golden star and gold pendant.
+SECOND ROW: 5. long low chocolate brown dachshund with orange bandana, 6. beige pug with black face wrinkled muzzle and purple bandana, 7. tan and black German shepherd with black muzzle and red bandana, 8. orange and white Corgi with huge ears and teal bandana.
+All 8 dogs fully visible tip of tail to paws, no touching or overlap.
+```
+
+### Szkic placu przed otwarciem parku
+
+```text
+Use case: stylized-concept. A beautifully crafted full playable game environment map background with no characters, for a top-down village exploration RPG game, 3:2 landscape. Fine clean ink outlines, vivid 2D hand drawn, highly polished cozy game art with cel shading and painterly texture. Standard 3/4 elevated TOP DOWN orthographic game camera looking down, no horizon, no sky. A sunny, charming compact village square surrounded by bright spring grass, trees with round plump canopies, lush detailed bushes, flowerbeds of colorful daisies, little wooden fences and cute props clustered along the edges. Warm inviting color harmony. Soft shadows. Readable, clean, charming. Match natural scale, no gradients. 
+Layout: ONE connected map. Make 60% of the map clear walkable grassy grounds and wide warm sandy paths. The focus is a very wide open circular warm sand cobblestone sun plaza in the center with subtle inlaid star design on the ground, absolutely no obstacles in the plaza. Center is EMPTY. Upper-left corner of the map is an adorable quaint European cafe building with red tiled roof, striped red awning, coffee cup sign, two outdoor chairs. Upper-right corner is a whimsical astronomy observatory with a deep blue dome decorated with gold stars and a telescope poking out, small stone steps down. The top middle between these two buildings is a few trees and shrubs with a park bench. Lower left is an open grassy dog park play area with a little red and white agility jump, a ball and a little fence. Lower right corner contains a small sparkling turquoise pond and reeds, water lilies. Wide open footpaths radiate from the central plaza to these four corners and through the lawns. A few lantern posts by edges. Chunky foreground trees and flowers frame borders, but avoid covering paths. There is NO fountain, NO text, NO people, NO animals, NO characters, NO dogs. Absolutely NO UI, NO icons, NO game overlay or labels, no border, no watermark. A single seamless richly illustrated overhead playfield, edge-to-edge. Not pixel art, not 3D.
+```
+
+### plaza.webp
+
+```text
+Precise object edit to this orthographic game map background. Keep illustration and all positions, placement and scale exactly the same, only remove the top right quarter of the small low wooden fence enclosing the dog agility park in the lower left of the map so that characters can walk into the dog park from the central plaza through a generous wide OPEN GAP with grass. No gate, total opening. Specifically completely erase the part of the fence between (x=320,y=646) and (x=472,y=792) and fill the gap with normal grass to allow an easy access from the central square towards the red ball. Keep lower half of the fence and top left part of fence, ball and jump, all trees, cobbles, pond, buildings and other details, aspect ratio and entire framing unchanged. No text.
+```

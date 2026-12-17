@@ -1,0 +1,8 @@
+import { createRoot } from 'react-dom/client'
+import '@fontsource-variable/nunito'
+import './styles.css'
+import './menu.css'
+import './town.css'
+import { App } from './App'
+
+createRoot(document.getElementById('root')!).render(<App />)
