@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { npcSprite } from './appearance'
 import { Check, Orbit, Star, X } from 'lucide-react'
 import { Panel } from './Panels'
 import { astroQuestions, ASTRO_PASS_SCORE, ASTRO_REWARD, finishAstroQuiz } from './quiz'
@@ -14,6 +15,11 @@ export function Astro({ rewarded, close, complete }: Props) {
   const [result, show] = useState<ReturnType<typeof finishAstroQuiz> | null>(null)
   const total = astroQuestions.length
   const current = astroQuestions[answers.length]
+  const heading = useRef<HTMLHeadingElement>(null)
+  useLayoutEffect(() => {
+    // The Next button disappears between rounds. Keep keyboard navigation inside the quiz.
+    heading.current?.focus()
+  }, [current, result])
   const score = answers.filter((value, i) => value === astroQuestions[i].correct).length
   function advance() {
     if (picked === null) return
@@ -31,8 +37,8 @@ export function Astro({ rewarded, close, complete }: Props) {
     <Panel title="AstroQuiz" variant="astro" close={close}>
       {result ? (
         <div className="result">
-          <img src="/dogs/husky.webp" className="portrait" alt="Kenzo" />
-          <h3>
+          <img src={npcSprite('kenzo').url} className="portrait" alt="Kenzo" />
+          <h3 ref={heading} tabIndex={-1}>
             Wynik {result.score} / {total}
           </h3>
           <p>
@@ -69,7 +75,9 @@ export function Astro({ rewarded, close, complete }: Props) {
               <Star fill="#ffc530" size={18} /> {score + Number(picked === current.correct)} pkt
             </span>
           </div>
-          <h3 aria-live="polite">{current.prompt}</h3>
+          <h3 ref={heading} tabIndex={-1}>
+            {current.prompt}
+          </h3>
           <div className="options">
             {current.options.map((option, i) => {
               const verdict =
@@ -88,6 +96,7 @@ export function Astro({ rewarded, close, complete }: Props) {
                     if (picked === null) pick(i)
                   }}
                   aria-disabled={picked !== null}
+                  tabIndex={picked !== null ? -1 : 0}
                 >
                   {option}
                   {verdict === 'correct' ? <Check /> : verdict ? <X /> : null}
@@ -108,7 +117,7 @@ export function Astro({ rewarded, close, complete }: Props) {
           ) : (
             <>
               <div className="tip feedback" role="status">
-                <img src="/dogs/husky.webp" alt="Kenzo" />
+                <img src={npcSprite('kenzo').url} alt="Kenzo" />
                 <div>
                   <strong>
                     {picked === current.correct

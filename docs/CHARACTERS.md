@@ -12,7 +12,7 @@ Wszyscy trzej mieszkańcy są postaciami gry. Oznaczenie NPC musi być widoczne 
 
 Warto zapytać Kenza, kogo poznać, a następnie poprosić Biscuita o polecenie przysmaku. Dwie perspektywy składają się na historię Wielkiego Wozu. Obie wypowiedzi działają też w odwrotnej kolejności.
 
-Wizerunek Kenza jest autorskim projektem tymczasowym. Jego docelowa linia fabularna nosi roboczy tytuł *Kenzo’s Cosmic Adventures*.
+Od v0.1.1 [Kenzo](../public/npcs/kenzo.webp) ma osobną sylwetkę, postrzępioną grzywkę, rozwianą apaszkę i zawieszkę Saturna. [Husky gracza](../public/dogs/husky.webp) zachowuje krótką apaszkę z gwiazdką. Docelowa linia fabularna Kenza nosi roboczy tytuł *Kenzo’s Cosmic Adventures*.
 
 ## Plan na Fazę 2
 

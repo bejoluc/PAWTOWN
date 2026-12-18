@@ -1,17 +1,17 @@
 # Zachowanie mieszkańców
 
-## Lokalna symulacja
+## Lokalna symulacja w 0.1.x
 
-Moduł [world](../src/world) prowadzi mieszkańców między punktami ich własnych tras. Nawigacja sprawdza odcinki względem granic i przeszkód, a przy braku bezpośredniego przejścia szuka drogi na siatce. Wybranie NPC uruchamia podejście do niego. O otwarciu okna rozmowy decyduje interfejs po osiągnięciu zasięgu interakcji.
+Moduł [world](../src/world) prowadzi trzech mieszkańców między punktami ich własnych tras na [placu](../src/plaza.ts). Każdy po odczekaniu pauzy wybiera kolejny punkt w pętli. Nawigacja sprawdza odcinki względem granic i przeszkód, a przy braku bezpośredniego przejścia szuka drogi na siatce. Wybrany mieszkaniec czeka na gracza. Po osiągnięciu zasięgu interakcji i sprawdzeniu drogi między nimi `World.update` zwraca identyfikator NPC. [Town](../src/Town.tsx) otwiera okno i wstrzymuje symulację.
 
 ## Dialog
 
 [getDialogue](../src/dialogue.ts) przyjmuje identyfikator mieszkańca, informację o wcześniejszym spotkaniu, flagę nagrody AstroQuizu i temat. Przy otwieraniu rozmowy należy odczytać stan spotkania sprzed tej wizyty. Powitanie zmienia się przy kolejnym spotkaniu. Tylko Kenzo dostaje informację o zdobytej nagrodzie. Odpowiedzi na dwa pozostałe tematy są stałe.
 
-`ScriptedDialogProvider` dobiera gotowy tekst lokalnie. Pamięć potrzebna do rozmowy to jeden znacznik spotkania na mieszkańca. Moduł nie przechowuje historii wypowiedzi ani pseudonimu. Stan nagrody należy do logiki gry, dialog tylko go komentuje.
+`ScriptedDialogProvider` dobiera gotowy tekst lokalnie. Pamięć spotkań znajduje się w polu `Profile.met` w [zapisie](../src/save.ts). `Town` dodaje identyfikator przy zamknięciu rozmowy, również kiedy gracz przechodzi do AstroQuizu. Moduł dialogów nie przechowuje historii wypowiedzi ani pseudonimu. Stan nagrody należy do logiki gry, dialog tylko go komentuje.
 
-## Rozszerzenia
+## Granice obecnego interfejsu
 
-`AIProvider.reply` zwraca tekst lub obietnicę tekstu. Obecny interfejs wywołuje dostawcę synchronicznego. Przed podłączeniem dostawcy asynchronicznego potrzebne będą obsługa oczekiwania, anulowania, limit czasu i powrót do odpowiedzi lokalnej. Dostawca nie powinien otrzymać referencji do stanu gry ani narzędzi zmieniających ekwipunek lub wynik.
+`AIProvider.reply` dopuszcza `string | Promise<string>`, ale `getDialogue` zwraca wyłącznie `string` z konkretnego dostawcy. React wywołuje tę funkcję podczas renderowania. Dziś jest ona czysta i synchroniczna. Wywoływanie z tego miejsca modelu groziłoby powtarzaniem żądań przy kolejnych renderach. Przyszłe wysłanie wiadomości powinno uruchamiać się raz, po akcji gracza.
 
-Harmonogramy dobowe, model relacji i rozmowy między NPC pozostają w planie Fazy 2. Żarty o innych mieszkańcach są częścią scenariusza.
+Żarty o innych mieszkańcach są częścią scenariusza. Harmonogramy, rozmowy w parach, czat i zadanie fabularne opisuje [projekt Living World](LIVING_WORLD.md). To propozycje kolejnego etapu.

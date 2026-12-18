@@ -14,8 +14,13 @@ const directions: Record<string, [number, number]> = {
 export function listen(world: World, blocked: () => boolean) {
   const held = new Set<string>()
   const down = (e: KeyboardEvent) => {
-    if (blocked() || e.altKey || e.metaKey || e.ctrlKey) return
-    if (e.code === 'KeyE' && !e.repeat && world.nearby) {
+    if (blocked() || e.altKey || e.metaKey || e.ctrlKey || e.repeat || e.isComposing) return
+    if (
+      e.target instanceof Element &&
+      e.target.closest('input, textarea, select, [contenteditable], dialog')
+    )
+      return
+    if (e.code === 'KeyE' && world.nearby) {
       held.clear()
       world.approach(world.nearby)
     }
@@ -26,9 +31,17 @@ export function listen(world: World, blocked: () => boolean) {
   }
   const up = (e: KeyboardEvent) => held.delete(e.code)
   const reset = () => held.clear()
+  function interrupt() {
+    reset()
+    world.stop()
+  }
+  function onVisibilityChange() {
+    if (document.hidden) interrupt()
+  }
   window.addEventListener('keydown', down)
   window.addEventListener('keyup', up)
-  window.addEventListener('blur', reset)
+  window.addEventListener('blur', interrupt)
+  document.addEventListener('visibilitychange', onVisibilityChange)
   return {
     reset,
     vector() {
@@ -43,7 +56,8 @@ export function listen(world: World, blocked: () => boolean) {
     dispose() {
       window.removeEventListener('keydown', down)
       window.removeEventListener('keyup', up)
-      window.removeEventListener('blur', reset)
+      window.removeEventListener('blur', interrupt)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
     },
   }
 }

@@ -3,7 +3,7 @@
   font-size: 17px;
   color: #4d2b1d;
   font-weight: 750;
-  --side: max(env(safe-area-inset-left), clamp(16px, 2.4vw, 56px));
+  --side: max(env(safe-area-inset-left), env(safe-area-inset-right), clamp(16px, 2.4vw, 56px));
   --top: max(env(safe-area-inset-top), clamp(14px, 3.4dvh, 46px));
   --bottom: max(env(safe-area-inset-bottom), clamp(13px, 2.8dvh, 48px));
   --paper: #fffaec;
@@ -18,7 +18,7 @@ main {
   width: 100%;
   height: 100dvh;
   position: relative;
-  overflow: hidden;
+  overflow: clip;
   background: #7ccbf7;
   user-select: none;
   isolation: isolate;
@@ -77,6 +77,8 @@ img {
 }
 dialog {
   width: min(94vw, 480px);
+  max-width: calc(100vw - 2 * var(--side));
+  scroll-padding: 14px;
   position: fixed;
   max-height: 92dvh;
   overscroll-behavior: contain;
@@ -109,7 +111,7 @@ dialog header {
   margin-bottom: 16px;
 }
 dialog header .round {
-  width: 42px;
+  width: 44px;
   font-size: 17px;
   border-width: 2.5px;
 }
@@ -383,5 +385,108 @@ progress {
   }
   .row .primary svg {
     display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  dialog.chooser {
+    width: min(96vw, 800px);
+    padding: 10px 16px 15px;
+  }
+  .chooser header {
+    margin-bottom: 6px;
+  }
+  .chooser h2 {
+    font-size: 23px;
+  }
+  .chooser .quiz-link,
+  .chooser .suggestion {
+    width: 48%;
+    margin: -51px 54px 12px auto;
+    font-size: 14px;
+    min-height: 44px;
+    padding: 4px 8px;
+  }
+  .chooser .breeds {
+    gap: 7px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .chooser .breeds button {
+    min-width: 0;
+    flex-direction: row;
+    padding: 3px;
+    gap: 3px;
+    min-height: 58px;
+    font-size: 13px;
+  }
+  .chooser .breeds span {
+    overflow-wrap: anywhere;
+  }
+  .chooser .breeds img {
+    width: min(42%, 52px);
+  }
+  .chooser .breeds svg {
+    left: 2px;
+    top: 2px;
+  }
+  .chooser .archetype {
+    margin: 11px 0 6px;
+    font-size: 15px;
+  }
+  .chooser form label {
+    margin-bottom: 1px;
+    font-size: 14px;
+  }
+  .chooser .small {
+    margin-top: 7px;
+    font-size: 13px;
+  }
+  .chooser .primary {
+    font-size: 15px;
+    padding: 7px;
+  }
+  .chooser input {
+    padding: 9px;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 620px) {
+  .chooser .quiz-link,
+  .chooser .suggestion {
+    width: 40%;
+    margin-top: -50px;
+    min-height: 46px;
+    font-size: 12px;
+  }
+  .chooser .breeds button {
+    font-size: 12px;
+  }
+  .chooser .breeds img {
+    width: 36%;
+  }
+  .chooser h2 {
+    font-size: 20px;
+    max-width: 45%;
+  }
+}
+@media (orientation: landscape) and (max-height: 350px) {
+  .chooser .breeds button {
+    min-height: 45px;
+    padding: 1px;
+  }
+  .chooser .breeds img {
+    max-width: 41px;
+  }
+  .chooser .archetype {
+    margin: 8px 0 2px;
+  }
+  .chooser .small {
+    margin-top: 5px;
+    font-size: 12px;
+  }
+  .chooser .row .primary {
+    min-height: 42px;
+  }
+  .chooser .quiz-link,
+  .chooser .suggestion {
+    margin-bottom: 7px;
   }
 }

@@ -1,4 +1,74 @@
-# PawTown 0.1.0 · 17 grudnia 2026
+# PawTown 0.1.1 · 18 grudnia 2026
+
+## Sprint 02 · stan do odbioru
+
+[Uruchom grę na komputerze](http://127.0.0.1:5173/) · [Instrukcja uruchomienia](../README.md) · [Test na telefonie](PHONE_TEST.md) · [Zmiany](../CHANGELOG.md)
+
+Na początku sprintu drzewo robocze było czyste na `main`, HEAD `00d5de2`. Zmiany pozostają lokalne. Nie wykonano commitu, przełączenia gałęzi, pushu ani publikacji. Gra wciąż działa na jednej mapie, z ośmioma rasami, trzema oznaczonymi NPC i dotychczasowym zapisem. Nie dodano usług, multiplayera ani płatności.
+
+## Wyniki audytu i poprawki
+
+- **Kenzo.** Wcześniej gracz i przewodnik mogli mieć tę samą grafikę husky. [Nowa ilustracja](../public/npcs/kenzo.webp) ma bujną grzywę, uniesioną łapę, długą apaszkę i złotego Saturna. Widać ją w świecie, rozmowie i odpowiedziach AstroQuizu. [Rejestr wyglądu](../src/appearance.ts) pozwala dobrać osobny plik i rozmiar dla NPC. Zachowano wszystkie dotychczasowe grafiki. [Źródła](ASSETS.md).
+- **Małe ekrany.** W orientacji poziomej po wpisaniu nazwy znikała część formularza. Zmniejszono wysokość siatki ras. Długi podpis mógł przykryć drugiego psa. Skracamy go wizualnie, zachowujemy w profilu i dobieramy położenie po zmianie rozmiaru. Podpisy omijają też obiekty interaktywne. W [próbie przy kawiarni](screenshots/v0.1.1/1366cafe.jpg) podpis Biscuita przesunął się w lewo i kliknięcie środka gwiazdki otworzyło kawiarnię.
+- **Sterowanie.** Dotyk sylwetki korzysta z jej położenia na mapie. Mieszkańcy ustępują graczowi. Utrata fokusu przerywa ruch po trasie i z klawiatury. Zamknięcie dialogu przywraca fokus, a kolejne pytanie AstroQuizu przenosi go na nagłówek. Powrót z menu pozostawia jedną scenę.
+- **Dane i zależności.** Bez zmian schematu profilu i wersji zależności. Sprawdzono odczyt danych 0.1.0, odrzucanie niepoprawnego zapisu i jednokrotną nagrodę. Ręczna zmiana rekordu i konflikty równoległych kart są nadal możliwe. [Bezpieczeństwo](SECURITY.md).
+- **Skalowanie.** Przy każdym kroku porównujemy położenia widocznych etykiet z innymi prostokątami. Koszt rośnie w przybliżeniu kwadratowo z liczbą widocznych postaci. Przed zwiększeniem obsady trzeba pomierzyć tłok, nawigację i rozmowy w parach. Obecny `AIProvider` dopuszcza obietnicę, ale UI używa odpowiedzi synchronicznie podczas renderowania. [Analiza i granice zmian](NPC_SYSTEM.md).
+
+## Weryfikacja lokalna
+
+Na Windows powtórzono kontrolę typów, lint, testy jednostkowe, build produkcyjny i testy na podglądzie Playwright. Wersja wyjściowa 0.1.0 przeszła 33 testy jednostkowe i 6 scenariuszy przeglądarkowych. Poniżej wyniki dla 0.1.1.
+
+| Sprawdzenie | Wynik |
+| --- | --- |
+| npm 11.6.2 | `npm ls --depth=0` bez błędów. `npm audit` zwrócił 0 znanych podatności. Nie wykonywano automatycznych napraw. |
+| Node 25.2.1, Chrome 158.0.8127.109 | Prettier, TypeScript, ESLint i build bez błędów. Vitest 48/48 w sześciu plikach. Playwright 10/10. Brak błędów konsoli aplikacji i wyjątków strony w scenariuszach. |
+| Próba zgodności z [CI](../.github/workflows/ci.yml) na Windows | Oddzielna instalacja `npm ci --ignore-scripts --no-audit --no-fund --prefer-offline`, Node 24.24.0, Playwright 1.66.0, Chromium 1259. Typecheck, lint, 48/48 Vitest i build przeszły. Jeden proces Playwright z `--forbid-only` ukończył 10/10 w 41,3 s. Workflow na Ubuntu w GitHub Actions nie był uruchamiany. |
+| Próby dodatkowe | Sprawdzono w przeglądarce wersję i wejście na jedną mapę w trybie dev na 5173 i w podglądzie na 4174. Oba adresy lokalne. Port 4173 służy wyłącznie testom E2E. |
+
+Nowe przypadki obejmują mijanie przy różnych częstotliwościach aktualizacji, etykiety, długie imię, dotyk i obrót w trakcie rozmowy, symulowane zdarzenie utraty fokusu, obsługę quizu klawiaturą i zgodność zapisu. W trakcie kontroli Vitest wykrył również pliki z tymczasowej kopii CI. Kopię usunięto i powtórzono pomiar. Wyniki w tabeli dotyczą pojedynczego zestawu.
+
+## Porównanie obrazu
+
+Zachowano logo, krajobraz, stylistykę kart i czytelną różnicę między podpisem gracza a znacznikiem NPC. W ocenionych kadrach nie widać regresji. Przy 844 × 390 widać cały formularz. Przy 568 × 320 oba husky mają odrębne sylwetki, podpis Kenza nie zakrywa gracza, a podpis Mochiego mieści się w oknie.
+
+| Kadr | 0.1.0 | 0.1.1 |
+| --- | --- | --- |
+| Start na komputerze | [Przed](screenshots/1366home.jpg) | [Po](screenshots/v0.1.1/1366home.jpg) |
+| Start w pionie | [Przed](screenshots/390home.jpg) | [Po](screenshots/v0.1.1/390home.jpg) |
+| Wybór w poziomie | [Przed](screenshots/v0.1.1/before-844chooser.jpg) | [Po](screenshots/v0.1.1/844chooser.jpg) |
+| Husky i Kenzo | [Przed](screenshots/v0.1.1/before-568near.jpg) | [Po](screenshots/v0.1.1/568near.jpg) |
+| AstroQuiz | [Przed](screenshots/390astro.jpg) | [Po](screenshots/v0.1.1/390astro.jpg) |
+
+Zrzuty z buildu w Chrome. Rozmiary podano w pikselach CSS. Widoki telefonów są emulowane.
+
+| Rozmiar | Start | Rasa | Mapa | Dialog | Podpisy |
+| --- | --- | --- | --- | --- | --- |
+| 1366 × 768 | [Menu](screenshots/v0.1.1/1366home.jpg) | [Wybór](screenshots/v0.1.1/1366chooser.jpg) | [Plac](screenshots/v0.1.1/1366world.jpg) | [Rozmowa](screenshots/v0.1.1/1366dialog.jpg) | [Zbliżenie](screenshots/v0.1.1/1366near.jpg) |
+| 390 × 844 | [Menu](screenshots/v0.1.1/390home.jpg) | [Wybór](screenshots/v0.1.1/390chooser.jpg) | [Plac](screenshots/v0.1.1/390world.jpg) | [Rozmowa](screenshots/v0.1.1/390dialog.jpg) | [Zbliżenie](screenshots/v0.1.1/390near.jpg) |
+| 844 × 390 | [Menu](screenshots/v0.1.1/844home.jpg) | [Wybór](screenshots/v0.1.1/844chooser.jpg) | [Plac](screenshots/v0.1.1/844world.jpg) | [Rozmowa](screenshots/v0.1.1/844dialog.jpg) | [Zbliżenie](screenshots/v0.1.1/844near.jpg) |
+| 320 × 568 | [Menu](screenshots/v0.1.1/320home.jpg) | [Wybór](screenshots/v0.1.1/320chooser.jpg) | [Plac](screenshots/v0.1.1/320world.jpg) | [Rozmowa](screenshots/v0.1.1/320dialog.jpg) | [Zbliżenie](screenshots/v0.1.1/320near.jpg) |
+| 568 × 320 | [Menu](screenshots/v0.1.1/568home.jpg) | [Wybór](screenshots/v0.1.1/568chooser.jpg) | [Plac](screenshots/v0.1.1/568world.jpg) | [Rozmowa](screenshots/v0.1.1/568dialog.jpg) | [Zbliżenie](screenshots/v0.1.1/568near.jpg) |
+
+## Pomiar wydajności
+
+Podgląd produkcyjny na 127.0.0.1, Windows, Ryzen 5 7235HS, Chrome headless, DPR 1, nowy kontekst na widok, bez ograniczeń CPU i łącza. Jedna próbka na widok po ostatniej zmianie. Przez 3 s ruchu klawiszem D liczono wywołania `drawImage` dla mapy i odstępy `requestAnimationFrame`. Czas wejścia liczony od kliknięcia do pojawienia się przycisku „Poznaj Kenza”. Transfer obejmuje zasoby według Resource Timing bez głównego dokumentu. Podczas tych prób nie zaobserwowano żądań HTTP(S) poza lokalny serwer gry.
+
+| Widok | Rysowanie mapy/s | Odstęp rAF p95 | Wejście | Transfer menu / łącznie |
+| --- | --- | --- | --- | --- |
+| 1366 × 768 | 142,2 | 7,1 ms | 0,95 s | 0,89 / 2,28 MB |
+| 390 × 844 | 144,2 | 7,1 ms | 0,98 s | 0,83 / 2,22 MB |
+
+Poprzednie p95 wynosiły 7,1 i 7,0 ms. Transfer wzrósł o ok. 40–50 kB, w tym 42 564 bajty grafiki Kenza. To krótka próba na jednym komputerze. Nie określa płynności gry na telefonie. Vite ostrzega o rozmiarze osobno ładowanego modułu Town z Phaserem (1567,91 kB, gzip 421,45 kB). Główny JS ma 246,26 kB, gzip 79,98 kB. W terminalu Playwright zgłaszał również konflikt NO_COLOR i FORCE_COLOR.
+
+## Do sprawdzenia i decyzje
+
+Najbliższy krok to [spacer na fizycznym telefonie](PHONE_TEST.md) z oceną klawiatury ekranowej, obrotu i dotyku. Nie testowano urządzenia fizycznego, Safari, Firefoksa, czytnika ekranu, dźwięku ze słuchu ani wielogodzinnej sesji. Na ciasnych przejściach psy mogą się chwilowo przenikać. Przy dużym zagęszczeniu podpisy mogą się stykać. Obecna symulacja nie rozwiązuje wzajemnego omijania się par NPC.
+
+Błażej decyduje o rozpoczęciu [Sprintu 03 z kryteriami odbioru i gotowym promptem](LIVING_WORLD.md). Osobnej zgody wymagają udostępnienie gry w sieci, czynności Git zmieniające historię lub gałąź, publikacja i ewentualne integracje. Propozycja v0.2.0 pozostaje lokalna i oskryptowana.
+
+---
+
+# Archiwum · PawTown 0.1.0 · 17 grudnia 2026
 
 ## Status
 

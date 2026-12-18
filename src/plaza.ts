@@ -1,4 +1,4 @@
-import type { WorldMap } from './world'
+import type { NpcId, WorldMap } from './world'
 
 const box = (x: number, y: number, width: number, height: number) => ({ x, y, width, height })
 const oval = (x: number, y: number, rx: number, ry: number) => ({ x, y, rx, ry })
@@ -23,6 +23,10 @@ export const landmarks = {
     body: 'Na piłce widać podpis Mochiego i drobny dopisek. „Mogę ci ją pożyczyć. Tylko proszę, nie każ mi po nią biegać”.',
   },
 }
+
+// Only residents with a point of interest need a marker on the map.
+export type LandmarkId = keyof typeof landmarks
+export const landmarkIds = Object.keys(landmarks) as LandmarkId[] satisfies NpcId[]
 
 // Footprint geometry in illustration pixels. World applies clearance for each actor.
 export const plaza: WorldMap = {

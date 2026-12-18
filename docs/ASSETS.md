@@ -19,6 +19,14 @@ Wyniki generowania powstały z opisu, bez zdjęć właściciela i materiałów c
 
 ## Prompty ImageGen
 
+### Sprint 02 · `public/npcs/kenzo.webp`
+
+Wbudowane OpenAI ImageGen wygenerowało dedykowany sprite Kenza na podstawie dwóch istniejących grafik projektu. `public/kenzo.webp` jest wzorcem wyglądu postaci, a `public/dogs/husky.webp` wzorcem stylu i skali. Obie grafiki zachowano bez zmian. Lokalny sharp 0.35.6 wyeksportował przezroczysty WebP 320 × 320, jakość 93, 42 564 bajty. Plik służy w scenie, rozmowie, AstroQuizie, informacji o grze i jako ikona. Nie dodano zależności wykonawczej. Obowiązuje ta sama weryfikacja przed publikacją co dla pozostałych ilustracji.
+
+```text
+Create a single transparent-background 2D game character sprite, 1:1 square format, one dog and absolutely nothing else. Reference 1 is the hero KENZO — adapt his precise identity, head tilt, blue eyes, navy fur, cream eyebrows and fluffy ruff, pink inner ears, smiling face, blue constellation scarf with a gold Saturn pendant. Reference 2 shows the common husky avatar used in the game — match its camera, scale, legible thick ink outlines, simple cel-shaded detail and color palette only. Kenzo must have a noticeably different silhouette and character. He is a confident, slightly older astronomer. Make a very expressive fluffy husky, large tousled forelock, plump mane, bright intelligent blue eyes, bushy plume tail swept up behind him, ears perked, head cocked inquisitively. Stand on all FOUR paws, three-quarter view facing slightly LEFT, like ref 2, one front paw lifted in a playful walking gesture. His iconic long trailing royal cobalt blue bandana with two visible ribbon ends flies out to the RIGHT, gold trim and 3 bold golden sparkles. In the center of the scarf, a single oversized unmistakable GOLDEN SATURN PENDANT (a sphere with a diagonal planetary ring encircling it, NOT a star, NOT a disc) that must be clearly readable at 100px tall. Keep the beautiful warm cream, midnight indigo and gold of ref 1. Chibi 2D RPG sprite proportions and cohesive clean dark outline. Polished hand drawn. Center, fill 94% of square from ears to feet, leave narrow transparent margins. Transparent alpha background, no ground or shadow, no glow, no text, scenery, sticker surround or other objects.
+```
+
 ### kenzo.webp
 
 ```text

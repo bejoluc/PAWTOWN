@@ -3,11 +3,11 @@
 .stage {
   position: absolute;
   inset: 0;
-  touch-action: none;
-  overflow: hidden;
+  overflow: clip;
 }
 .stage {
   cursor: crosshair;
+  touch-action: none;
 }
 .tags {
   pointer-events: none;
@@ -31,18 +31,14 @@
 .tags span {
   background: #145478;
   z-index: 1;
+  max-width: min(44vw, 180px);
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .tags button {
   pointer-events: auto;
   gap: 6px;
   padding-right: 5px;
-}
-.tags button[data-dog]:before {
-  content: '';
-  position: absolute;
-  bottom: 90%;
-  width: max(64px, var(--hit));
-  height: var(--hit);
 }
 .tags button:hover,
 .tags button:focus-visible {
@@ -51,7 +47,7 @@
   z-index: 2;
 }
 .tags small {
-  font-size: 0.72em;
+  font-size: max(11px, 0.72em);
   background: #ffe090;
   color: #4f2e21;
   border-radius: 12px;
@@ -213,6 +209,9 @@ kbd {
   kbd {
     display: none;
   }
+  .tags button[data-dog] {
+    min-height: 34px;
+  }
 }
 @media (aspect-ratio < 1/1) {
   .stats {
@@ -228,7 +227,7 @@ kbd {
     gap: 7px;
   }
   .tools .round {
-    width: 42px;
+    width: 44px;
   }
   .balance {
     font-size: 17px;

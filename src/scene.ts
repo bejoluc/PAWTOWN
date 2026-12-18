@@ -1,9 +1,10 @@
 import Phaser from 'phaser'
 import { breedIds, type Breed } from './breeds'
-import { npcInfo } from './dialogue'
-import { landmarks } from './plaza'
+import { npcSprite } from './appearance'
+import { arrangeLabels, type Label } from './labels'
+import { landmarks, landmarkIds } from './plaza'
 import { listen } from './input'
-import { npcIds, type Actor, type World, type NpcId } from './world'
+import { npcIds, type Actor, type World, type NpcId, type Rect } from './world'
 
 export interface Controls {
   world: World
@@ -26,11 +27,16 @@ export function runScene(
   events: Callbacks,
 ) {
   const { world } = controls
-  const places = npcIds.map((id) => ({
+  const places = landmarkIds.map((id) => ({
     ...landmarks[id],
     tag: labels.querySelector<HTMLElement>('[data-place="' + id + '"]')!,
   }))
   const input = listen(world, () => controls.paused)
+  let needsLayout = true
+  const observer = new ResizeObserver(() => {
+    needsLayout = true
+  })
+  observer.observe(labels)
   let active = true
   class Village extends Phaser.Scene {
     private landscape!: Phaser.GameObjects.Container
@@ -39,12 +45,17 @@ export function runScene(
       sprite: Phaser.GameObjects.Image
       shadow: Phaser.GameObjects.Ellipse
       tag: HTMLElement
+      size: number
+      id: NpcId | 'player'
+      tagWidth: number
+      tagHeight: number
     }> = []
     private water!: Phaser.GameObjects.Graphics
     private target!: Phaser.GameObjects.Arc
     private timeInTown = 0
     private last: NpcId | null = null
-    private lastScale = 0
+    private hud: DOMRect[] = []
+    private prompt: Element | null = null
     private failed = false
 
     preload() {
@@ -53,7 +64,12 @@ export function runScene(
         if (active) events.failed()
       })
       this.load.image('plaza', '/plaza.webp')
-      for (const id of breedIds) this.load.image(id, '/dogs/' + id + '.webp')
+      const textures = new Map<string, string>(breedIds.map((id) => [id, '/dogs/' + id + '.webp']))
+      for (const id of npcIds) {
+        const { key, url } = npcSprite(id)
+        textures.set(key, url)
+      }
+      for (const [key, url] of textures) this.load.image(key, url)
     }
     create() {
       if (!active || this.failed) return
@@ -65,19 +81,33 @@ export function runScene(
         .setStrokeStyle(4, 0xffffff)
         .setVisible(false)
       this.landscape.add([this.water, this.target])
-      const dog = (actor: Actor, breed: Breed, id: string) => {
+      const dog = (actor: Actor, key: string, id: NpcId | 'player', size: number) => {
         const tag = labels.querySelector<HTMLElement>('[data-dog="' + id + '"]')!
-        const sprite = this.add.image(actor.x, actor.y, breed).setOrigin(0.5, 0.96)
+        observer.observe(tag)
+        const sprite = this.add.image(actor.x, actor.y, key).setOrigin(0.5, 0.96)
         const shadow = this.add.ellipse(actor.x, actor.y, 78, 21, 0x552909, 0.28)
         this.landscape.add([shadow, sprite])
-        this.dogs.push({ actor, tag, sprite, shadow })
+        this.dogs.push({ actor, tag, sprite, shadow, id, size, tagWidth: 0, tagHeight: 0 })
       }
-      dog(world.player, controls.breed, 'player')
-      for (const id of npcIds) dog(world.npcs[id], npcInfo[id].breed, id)
+      dog(world.player, controls.breed, 'player', 109)
+      for (const id of npcIds) {
+        const { key, size } = npcSprite(id)
+        dog(world.npcs[id], key, id, size)
+      }
       this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
         if (controls.paused || pointer.rightButtonDown()) return
         const { x, y, scaleX } = this.landscape
-        world.goTo({ x: (pointer.x - x) / scaleX, y: (pointer.y - y) / scaleX })
+        const point = { x: (pointer.x - x) / scaleX, y: (pointer.y - y) / scaleX }
+        // A label can move above its dog. Use map coordinates for tapping the sprite itself.
+        const dog = this.dogs.find(
+          ({ id, actor, size }) =>
+            id !== 'player' &&
+            Math.abs(actor.x - point.x) < size * 0.45 &&
+            point.y >= actor.y - size &&
+            point.y <= actor.y,
+        )
+        if (dog && dog.id !== 'player') world.approach(dog.id)
+        else world.goTo(point)
       })
       events.ready()
     }
@@ -96,30 +126,42 @@ export function runScene(
       }
       const { width, height } = this.scale
       const scale = Math.max(width / 1536, height / 1024, Math.min(0.82, height / 575))
-      if (scale !== this.lastScale) {
-        labels.style.setProperty('--hit', Math.round(100 * scale) + 'px')
-        this.lastScale = scale
-      }
       const left = Phaser.Math.Clamp(width / 2 - world.player.x * scale, width - 1536 * scale, 0)
       const top = Phaser.Math.Clamp(height * 0.55 - world.player.y * scale, height - 1024 * scale, 0)
       this.landscape.setPosition(left, top).setScale(scale)
+      const placeBounds: Rect[] = []
       for (const { x, y, tag } of places) {
         const px = left + x * scale
         const py = top + y * scale
-        tag.style.transform =
-          'translate3d(' + Math.round(px - 22) + 'px,' + Math.round(py - 22) + 'px,0)'
-        tag.style.visibility = px < 0 || px > width || py < 0 || py > height ? 'hidden' : 'visible'
+        const show = px >= 0 && px <= width && py >= 0 && py <= height
+        tag.style.visibility = show ? 'visible' : 'hidden'
+        if (!show) continue
+        const bounds = { x: Math.round(px - 22), y: Math.round(py - 22), width: 44, height: 44 }
+        placeBounds.push(bounds)
+        tag.style.transform = 'translate3d(' + bounds.x + 'px,' + bounds.y + 'px,0)'
       }
       const t = controls.reduced ? 0 : this.timeInTown / 1000
       const goal = world.destination
       this.target.setVisible(!!goal)
       if (goal) this.target.setPosition(goal.x, goal.y).setScale(1 + 0.12 * Math.sin(6 * t))
-      this.dogs.forEach(({ actor, sprite, shadow, tag }, i) => {
+      const prompt = host.parentElement?.querySelector('.prompt') ?? null
+      if (needsLayout || prompt !== this.prompt) {
+        this.prompt = prompt
+        this.hud = Array.from(host.closest('main')!.querySelectorAll('.stats,.tools,.prompt'), (el) =>
+          el.getBoundingClientRect(),
+        )
+        for (const dog of this.dogs) {
+          dog.tagWidth = dog.tag.offsetWidth
+          dog.tagHeight = dog.tag.offsetHeight
+        }
+        needsLayout = false
+      }
+      const visible: Array<Label & { tag: HTMLElement }> = []
+      this.dogs.forEach(({ actor, sprite, shadow, tag, size, tagWidth, tagHeight }, i) => {
         const { x, y, moving, facing } = actor
         if (i === 0 && sprite.texture.key !== controls.breed) sprite.setTexture(controls.breed)
         const stride = moving ? Math.sin(15 * t) : 0
         const lift = controls.reduced ? 0 : moving ? Math.abs(stride) * 8 : Math.sin(2.8 * t + i) * 1.5
-        const size = i === 0 ? 109 : 102
         sprite
           .setPosition(x, y - lift)
           .setFlipX(facing === 1)
@@ -130,21 +172,23 @@ export function runScene(
         shadow.depth = y - 120
         const px = left + x * scale
         const py = top + y * scale
-        const offset =
-          i === 0 &&
-          this.last &&
-          Math.abs(world.npcs[this.last].x - x) < 125 &&
-          Math.abs(world.npcs[this.last].y - y) < 36
-            ? 33
-            : 0
-        tag.style.transform =
-          'translate3d(' +
-          Math.round(px) +
-          'px,' +
-          Math.round(py + 6 + offset) +
-          'px,0) translateX(-50%)'
-        tag.style.visibility =
-          px < -15 || px > width + 15 || py < -5 || py > height + 90 ? 'hidden' : 'visible'
+        const extent = size * scale
+        const show = px >= 0 && px <= width && py > 6 && py - height < extent * 0.6
+        tag.style.visibility = show ? 'visible' : 'hidden'
+        if (show)
+          visible.push({
+            tag,
+            x: px - extent * 0.44,
+            y: py - extent,
+            width: extent * 0.88,
+            height: extent,
+            tagWidth,
+            tagHeight,
+          })
+      })
+      const arranged = arrangeLabels(visible, width, height, [...this.hud, ...placeBounds])
+      arranged.forEach(({ x, y }, i) => {
+        visible[i].tag.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)'
       })
       this.landscape.sort('depth')
       this.ambient(t)
@@ -187,6 +231,7 @@ export function runScene(
   })
   return () => {
     active = false
+    observer.disconnect()
     input.dispose()
     game.destroy(true)
   }

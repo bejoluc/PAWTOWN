@@ -1,10 +1,10 @@
-# PawTown
+# PawTown 0.1.1
 
 *Every dog is its own universe.*
 
 Lokalna gra solo po polsku dla dorosłych. Wybierz psa, poznaj trzech mieszkańców i spróbuj zdobyć pierwszą nagrodę w AstroQuizie Kenza. Do gry nie potrzeba konta, serwera bazy danych ani klucza API.
 
-![Widok placu w przeglądarce](docs/screenshots/1366world.jpg)
+![Widok placu w przeglądarce](docs/screenshots/v0.1.1/1366world.jpg)
 
 ## Start w PowerShellu
 
@@ -17,7 +17,7 @@ npm.cmd run dev
 
 Otwórz [http://127.0.0.1:5173/](http://127.0.0.1:5173/). Zostaw terminal otwarty. Ctrl+C zatrzymuje uruchomiony w nim serwer. Jeśli port jest zajęty, najpierw sprawdź adres w przeglądarce. Aplikacja używa stałego adresu, ponieważ zmiana hosta lub portu daje odrębny zapis.
 
-W nowej kopii projektu przed pierwszym startem wykonaj `npm.cmd ci` z dostępem do npm. Zależności i ich wersje są w `package-lock.json`. Projekt sprawdzono na Node.js 25.2.1, npm 11.6.2 i Chrome 158 pod Windows. Do świeżego środowiska wybierz zgodną linię Node.js 24 LTS. Innych wersji Node nie testowano.
+W nowej kopii projektu przed pierwszym startem wykonaj `npm.cmd ci` z dostępem do npm. Zależności i ich wersje są w `package-lock.json`. Do świeżego środowiska wybierz Node.js 24 LTS, zgodnie z konfiguracją CI. Wersje użyte podczas prób są w [raporcie](docs/PROGRESS.md).
 
 ## Pierwszy spacer
 
@@ -45,3 +45,4 @@ Ostatnie polecenie sprawdza aktualną zawartość `dist` w lokalnym Chrome i sam
 - [Mechaniki](docs/GAME_DESIGN.md) · [Postacie](docs/CHARACTERS.md) · [Zachowanie NPC](docs/NPC_SYSTEM.md) · [Źródła pytań](docs/ASTRO_SOURCES.md)
 - [Architektura](docs/ARCHITECTURE.md) · [Decyzje](docs/DECISIONS.md) · [Model zagrożeń](docs/SECURITY.md)
 - [Oprawa](docs/ART_DIRECTION.md) · [Źródła i licencje](docs/ASSETS.md) · [Zasady dalszej pracy](AGENTS.md)
+- [Test na fizycznym telefonie](docs/PHONE_TEST.md) · [Plan Living World](docs/LIVING_WORLD.md) · [Workflow CI](.github/workflows/ci.yml)

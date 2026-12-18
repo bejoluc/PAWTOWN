@@ -1,4 +1,6 @@
 import { lazy, Suspense, useState } from 'react'
+import { version } from '../package.json'
+import { npcSprite } from './appearance'
 import { BookOpen, CircleHelp, Info, PawPrint, Settings, Volume2, VolumeX } from 'lucide-react'
 import { Panel, IconButton, Help, SettingsPanel } from './Panels'
 import { Chooser } from './Chooser'
@@ -84,7 +86,7 @@ export function App() {
               </button>
             </div>
           </section>
-          <span className="version">v0.1.0</span>
+          <span className="version">v{version}</span>
           <button className="about" onClick={() => setOverlay('about')}>
             <Info size={19} /> O grze
           </button>
@@ -140,14 +142,14 @@ export function App() {
       )}
       {overlay === 'about' && (
         <Panel title="O PawTown" close={close}>
-          <img className="portrait" src="/dogs/husky.webp" alt="Kenzo" />
+          <img className="portrait" src={npcSprite('kenzo').url} alt="Kenzo" />
           <p>
             Witaj w miasteczku, gdzie każdy pies to osobny wszechświat. Kenzo czeka na placu z pierwszą
             kosmiczną zagadką.
           </p>
           <p>
-            Wersja lokalna 0.1.0 dla dorosłych (18+). Grasz solo. Wszyscy mieszkańcy to postacie gry z
-            przygotowanymi dialogami.
+            Wersja lokalna {version} dla dorosłych (18+). Grasz solo. Wszyscy mieszkańcy to postacie gry
+            z przygotowanymi dialogami.
           </p>
           <p>
             Ilustracje powstały z pomocą OpenAI ImageGen. Krój pisma Nunito, ikony Lucide. Pytania

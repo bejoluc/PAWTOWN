@@ -1,5 +1,6 @@
 import { npcIds, type NpcId, type Point, type WorldMap } from './map'
 import { clear, distance, route } from './navigation'
+import { sidestep, tooClose } from './spacing'
 
 export * from './map'
 
@@ -104,6 +105,8 @@ export class World {
   update(dtSeconds: number, input: Point): NpcId | null {
     if (!Number.isFinite(dtSeconds) || dtSeconds <= 0) return null
     const dt = Math.min(dtSeconds, 0.1)
+    const previousX = this.player.x
+    const previousY = this.player.y
     const magnitude = Math.hypot(input.x, input.y)
     if (magnitude > 0 && Number.isFinite(magnitude)) {
       this.stop()
@@ -111,7 +114,9 @@ export class World {
     } else if (!this.target || !this.canTalk(this.target)) {
       follow(this.player, this.path, playerSpeed * dt)
     }
-    for (const id of npcIds) this.updatePatrol(id, dt)
+    const dx = this.player.x - previousX
+    const dy = this.player.y - previousY
+    for (const id of npcIds) this.updateResident(id, dt, dx, dy)
     if (this.target && this.canTalk(this.target)) {
       const id = this.target
       this.stop()
@@ -144,6 +149,26 @@ export class World {
         break
       }
     }
+  }
+
+  private updateResident(id: NpcId, dt: number, playerDx: number, playerDy: number) {
+    const npc = this.npcs[id]
+    const x = npc.x
+    const y = npc.y
+    this.updatePatrol(id, dt)
+    if (this.target === id || !tooClose(npc, this.player) || !clear(this.map, npc, this.player)) return
+
+    const state = this.patrols[id]
+    if (state.path.length && tooClose(state.path[0], this.player)) {
+      // Round a blocked corner along the original route rather than orbiting it.
+      if (state.path.length > 1) return
+      // Wait at the edge of an occupied stop, then continue with the patrol.
+      state.path = []
+      state.wait = state.pause
+    }
+    const step = { x: npc.x - x - playerDx, y: npc.y - y - playerDy }
+    const point = sidestep(this.map, npc, this.player, step, state.path[0], dt)
+    if (point) move(npc, point)
   }
 
   private updatePatrol(id: NpcId, dt: number) {

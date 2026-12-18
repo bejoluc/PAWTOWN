@@ -3,7 +3,9 @@ import { Check, Coins, Footprints, MessageCircle, Orbit, Pencil, Star, Sparkles 
 import { breeds } from './breeds'
 import { coins, type Preferences, type Profile } from './save'
 import { getDialogue, npcInfo, type Topic } from './dialogue'
-import { plaza, landmarks } from './plaza'
+import { plaza, landmarks, landmarkIds, type LandmarkId } from './plaza'
+import { npcSprite } from './appearance'
+import { astroQuestions } from './quiz'
 import { npcIds, World, type NpcId } from './world'
 import { runScene, type Controls } from './scene'
 import { Panel } from './Panels'
@@ -29,7 +31,7 @@ export default function Town({ profile, paused, preferences, save, edit, home }:
     breed: profile.breed,
   }))
   const [view, setView] = useState<WindowView>(null)
-  const [place, inspect] = useState<NpcId | null>(null)
+  const [place, inspect] = useState<LandmarkId | null>(null)
   const [topic, setTopic] = useState<Topic>('hello')
   const [nearby, proximity] = useState<NpcId | null>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading')
@@ -71,7 +73,7 @@ export default function Town({ profile, paused, preferences, save, edit, home }:
     <div className="town">
       <div className="stage" ref={host} aria-label="Plac PawTown" />
       <div ref={tags} className="tags">
-        {npcIds.map((id) => (
+        {landmarkIds.map((id) => (
           <button
             key={id}
             className="landmark"
@@ -83,7 +85,9 @@ export default function Town({ profile, paused, preferences, save, edit, home }:
             <Sparkles fill="#ffdb4b" />
           </button>
         ))}
-        <span data-dog="player">{profile.name}</span>
+        <span data-dog="player" title={profile.name}>
+          {profile.name}
+        </span>
         {npcIds.map((id) => (
           <button
             key={id}
@@ -162,9 +166,13 @@ export default function Town({ profile, paused, preferences, save, edit, home }:
           </button>
           <p className="record">
             <Star fill="#ffce46" /> AstroQuiz ·{' '}
-            {profile.best === null ? 'Brak wyniku' : 'Rekord ' + profile.best + ' / 6'}
+            {profile.best === null
+              ? 'Brak wyniku'
+              : 'Rekord ' + profile.best + ' / ' + astroQuestions.length}
           </p>
-          <h3>Mieszkańcy · {profile.met.length} / 3</h3>
+          <h3>
+            Mieszkańcy · {profile.met.length} / {npcIds.length}
+          </h3>
           <div className="options">
             {npcIds.map((id) => (
               <button key={id} className="secondary" onClick={() => visit(id)}>
@@ -178,7 +186,7 @@ export default function Town({ profile, paused, preferences, save, edit, home }:
       {resident && info && (
         <Panel variant="conversation" title={info.name + ' · NPC'} close={close}>
           <div className="speech">
-            <img src={'/dogs/' + info.breed + '.webp'} alt="" />
+            <img src={npcSprite(resident).url} alt="" />
             <div>
               <strong>{info.role}</strong>
               <p aria-live="polite">

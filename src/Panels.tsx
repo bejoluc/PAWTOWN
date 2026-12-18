@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Footprints, House, MessageCircle, Orbit, Trash2, X } from 'lucide-react'
 import type { Preferences } from './save'
 
@@ -30,10 +30,21 @@ export function Panel({
   variant?: string
 }) {
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current!
     dialog.showModal()
-    return () => dialog.close()
+    // Close before React detaches the node so native focus restoration can run.
+    return () => {
+      dialog.close()
+      queueMicrotask(() => {
+        if (document.activeElement === document.body && !document.querySelector('dialog[open]')) {
+          const fallback =
+            document.querySelector<HTMLElement>('.prompt') ??
+            document.querySelector<HTMLElement>('.avatar,.play')
+          fallback?.focus({ preventScroll: true })
+        }
+      })
+    }
   }, [])
   return (
     <dialog
