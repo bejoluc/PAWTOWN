@@ -1,4 +1,93 @@
-# PawTown 0.1.1 · 18 grudnia 2026
+# PawTown 0.2.0 · 18 grudnia 2026
+
+## Sprint 03 · Living World i wnętrza
+
+[Uruchom na tym komputerze](http://127.0.0.1:5173/) · [Start i sterowanie](../README.md) · [Test telefonu przez USB](PHONE_TEST.md) · [Zmiany](../CHANGELOG.md) · [Plan i prompt](ROADMAP.md)
+
+Błażej zatwierdził lokalny zakres Fazy 2 z trzema mieszkańcami. Na początku prac wersja 0.1.1 była zapisana w `f0f3444` na `main`. Drzewo było czyste, lokalna gałąź wyprzedzała `origin/main` o jeden commit. Zmiany 0.2.0 są w katalogu roboczym. Nie zmieniano gałęzi, nie tworzono commitów ani zasobów zdalnych. Serwery gry działały tylko na `127.0.0.1`.
+
+### Co warto sprawdzić
+
+- **Trzy mapy.** Kliknij nazwę lokacji u góry i wybierz budynek. Możesz też podejść do drzwi i użyć E. Wewnątrz dotknij wyposażenia albo wybierz ikonę. Po wyjściu sprawdź pozycję pod drzwiami i listę mieszkańców w profilu. [Jedna scena i zmiana map](ARCHITECTURE.md).
+- **Biscuit.** Odwróć serwetkę, odpocznij na kanapie, kup ciastko za 5 monet i otwórz plecak pod saldem. Po zjedzeniu ciastka porozmawiaj z gospodarzem. Powinien pamiętać zamówienie. [Katalog, nagrody i migracja](ECONOMY.md).
+- **Kenzo.** Połącz gwiazdy ze szkicu, obejrzyj planety w teleskopie i obróć model. AstroQuiz losuje sześć z [24 pytań](ASTRO_SOURCES.md). Przy ponowieniu wyklucza poprzedni zestaw. Pierwsze 4/6 lub więcej dają 20 monet.
+- **Mochi.** Kopnij piłkę albo rozpocznij Bone Hunt. Licznik daje wskazówki i możliwość przerwania. Nagroda 12 monet przysługuje raz za wszystkie trzy kości. Łącznie można zdobyć 32 monety. Zakupy są dobrowolne.
+- **Rozmowy.** Napisz „Co lubisz?” lub „Gdzie jesteśmy?”. Po zakończeniu rozmowy i odświeżeniu wybierz „Wróć do tematu”. [NPC](NPC_SYSTEM.md) zmieniają zajęcie co minutę aktywnego spaceru. Poziom znajomości wynika ze spotkań i aktywności.
+
+### Lokalna weryfikacja
+
+Windows, Node.js 25.2.1, npm 11.6.2, Playwright 1.66.0. Próby wykorzystują oddzielne konteksty przeglądarki. Dane właściciela nie służyły jako próbka migracji.
+
+| Kontrola | Wynik |
+| --- | --- |
+| Baza 0.1.1 | Prettier, typecheck, lint, build, 48/48 testów jednostkowych i 10/10 testów przeglądarkowych. |
+| Zależności | `npm ls --depth=0` bez błędów. `npm audit` zgłosił 0 znanych podatności. Zmieniono numer gry w package.json i lockfile. Wersje pakietów pozostały te same. |
+| Wersja 0.2.0 | Prettier, TypeScript, ESLint i build bez błędów. Vitest 4.1.12 zaliczył 82/82 testy w 8 plikach w 1,27 s. Vite zbudował wersję produkcyjną w 1,25 s po kontroli typów. |
+| Chrome 159.0.8154.112 | Playwright 16/16 w 1,8 min na lokalnym buildzie pod adresem 127.0.0.1:4173. Jeden proces z opcjami `--forbid-only --workers=1 --global-timeout=300000`. Brak nieobsłużonych wyjątków i błędów konsoli aplikacji. |
+| Serwer deweloperski 5173 | HTTP 200. Dotyk lady przy saldzie 0 pozostawił zakup niedostępny, kliknięcie teleskopu i zmiana planety pokazały Marsa. Kenzo odpowiedział na pytanie o lokację. Brak błędów konsoli aplikacji i wyjątków strony. |
+| [CI](../.github/workflows/ci.yml) | Sprawdzono dotychczasową konfigurację z uprawnieniem `contents: read`, instalacją z lockfile, Node 24, Chromium i pojedynczym procesem testowym. Nie uruchamiano zdalnego zadania GitHub Actions. |
+
+[Scenariusze E2E](../tests) obejmują wybór i edycję psa, odzyskanie fokusu, blokowanie ruchu po zmianie okna, ponowne wejście z menu, przejścia przez drzwi klawiaturą i dotykiem, kolizje, właściwy powrót i obecność gospodarza. Testy obejmują też migrację, zakup dwuklikiem, użycie przedmiotu, pamięć zamówienia, rozgrywkę po wydaniu wszystkich monet i brak kolejnej wypłaty. Przy odłączonej sieci w załadowanej rozmowie Kenzo rozpoznał pytanie o lokację. Wpis z kodem HTML pozostał tekstem i nie wpłynął na saldo. Po odświeżeniu wrócił temat rozmowy bez surowych wiadomości.
+
+W pierwszej pełnej próbie 0.2.0 test Bone Hunt po restarcie kliknął już widoczną kość podczas podejścia. Po jej zebraniu czekał na zniknięty przycisk. Ślad Playwright pokazał licznik 1/3. Po oddzieleniu punktu kliknięcia na trawie od przycisku test przeszedł trzy razy z rzędu. Test obejmuje rezygnację, dwie ukończone rundy, jedną wypłatę i ponowne wczytanie.
+
+### Wygląd i wydajność
+
+- Porównanie z wersją 0.1.1 obejmowało [ekran startowy](screenshots/v0.1.1/390home.jpg), [plac w pionie](screenshots/v0.1.1/390world.jpg) i [widok na komputerze](screenshots/v0.1.1/1366world.jpg). Zachowano układ menu, perspektywę mapy, podpisy i dedykowanego Kenza. Do placu doszedł przewodnik, a małe gwiazdki zastąpiono ikonami miejsc. [Nowe ilustracje](ASSETS.md) rozróżnia złota, słoneczna kawiarnia i granatowe obserwatorium. Przesunięto oznaczenia obiektów poza sylwetki i powitania. Na wąskim ekranie kamera pokazuje wycinek mapy. Przewodnik zapewnia dojście do obiektów spoza kadru.
+- Przy 844 × 390 w pierwszej wersji niektóre akcje wymagały przewinięcia okna, a profil przesuwał nagłówek pod mieszkańców. Przewodnik, profil, pomoc, ustawienia, quiz ras, drzwi i okna atrakcji korzystają teraz z szerszego układu. W dodatkowej próbie przy 568 × 320 profil, pomoc, ustawienia, wybór psa i pierwsze pytanie o rasę mieściły się bez przewijania. Przy 320 × 568 lista przewija się w pionie.
+- W pionie licznik poszukiwań przykrywał miejsce, w które można było dotknąć, idąc po trzecią kość. Teraz wskazówka jest pod przewodnikiem. W poziomie podpis może się przesunąć po skosie, gdy przy górnej krawędzi zasłaniałby pysk Kenza. Dodano test rozmieszczenia etykiet oraz osobny test dotyku w pionie. Test dotyku czeka na widoczny znacznik piłki i dojazd kamery do parku. Przeszedł trzy powtórki z rzędu. W osobnej próbie przebyto całą trasę myszą przy 1366 × 768 oraz dotykiem przy 390 × 844 i 844 × 390. Każdy nowy profil otrzymał 12 monet.
+- Vite ostrzega o module Town z Phaserem (1591,20 kB po minifikacji, 430,05 kB gzip). Gra ładuje go po wejściu na mapę. Obie grafiki wnętrz zajmują łącznie 1 273 890 B. Obecnie ładują się razem z placem, co pozwala przechodzić bez kolejnego pobierania map.
+
+**Krótki pomiar lokalny.** Pomiar wykonano przed ostatnią zmianą miejsca licznika i etykiet w parku. Windows 10.0.26300, AMD Ryzen 5 7235HS, Chrome 159 bez okna, podgląd Vite na 127.0.0.1, bez ograniczenia CPU i sieci. Po jednym nowym kontekście dla każdego rozmiaru. Od kliknięcia „Wejdź do gry” do dodania przycisku przewodnika minęło 391 ms przy 1366 × 768 oraz 390 ms przy 390 × 844. Suma `transferSize` zasobów HTTP w Resource Timing wyniosła odpowiednio 3 573 876 B i 3 509 436 B. Nie wzrosła po wejściu i wyjściu z obu budynków.
+
+W każdej lokalizacji zebrano po 3 sekundy odstępów między wywołaniami `requestAnimationFrame` przy stojącym graczu i aktywnej symulacji. We wszystkich sześciu próbach odnotowano 144 wywołania/s, 95. percentyl odstępu 7,1 ms, brak odstępów ponad 50 ms i jeden canvas. To pomiar harmonogramu przeglądarki na tym komputerze. Nie określa rzeczywistej liczby wyświetlonych klatek na telefonie ani stabilności długich sesji.
+
+### Granice i następny krok
+
+- Profil 0.1.x migruje w pamięci, a następna zmiana zapisuje wersję 2 pod dotychczasowym kluczem. Korzystaj z tego samego adresu, portu i jednej karty. Nie otwieraj starszej gry na przeniesionym zapisie. Ręczna zmiana danych lub konflikt kart może naruszyć postęp. [Bezpieczeństwo](SECURITY.md).
+- Pamięć czatu obejmuje jeden temat na NPC. Wpis gracza jest tekstem bez uprawnień do zmiany stanu gry. Odpowiedzi są oskryptowane. Ładowanie od zera wymaga lokalnego serwera. Nie dodano integracji, kont, prawdziwych płatności ani multiplayera.
+- Pozycje, pora dnia i niedokończone rundy dotyczą bieżącego spaceru. Tylko aktywna mapa symuluje kroki. Mieszkańcy mogą chwilowo na siebie nachodzić w wąskich miejscach.
+- Nie sprawdzono fizycznego telefonu, Safari ani Firefoksa. Priorytetem odbioru jest [próba dotyku i klawiatury systemowej przez USB](PHONE_TEST.md). Po decyzji Błażeja proponujemy zadanie „Siódma gwiazda” z [planu Sprintu 04](ROADMAP.md).
+
+### Galeria v0.2.0
+
+87 zrzutów z lokalnego buildu w Chrome. Każdy z 29 widoków ma trzy kadry. Pion i poziom wykorzystują emulację dotyku. W spacerze użyto testowego profilu Łatki z wersji 0.1.x z rekordem 5/6. Stąd saldo 20 przed zakupem. Zapis obejmuje wcześniejsze spotkanie z Kenzem, więc znika przycisk „Poznaj Kenza”. Trzy końcowe kadry z poszukiwań pochodzą z osobnego nowego profilu z saldem 0. Podczas przejść i zbierania zrzutów w trzech rozmiarach nie odnotowano błędów konsoli aplikacji, wyjątków strony ani żądań HTTP do innych adresów.
+
+| Widok | 1366 × 768 | 390 × 844 | 844 × 390 |
+| --- | --- | --- | --- |
+| Ekran startowy | [Komputer](screenshots/v0.2.0/1366-start.jpg) | [Pion](screenshots/v0.2.0/390-start.jpg) | [Poziom](screenshots/v0.2.0/844-start.jpg) |
+| O grze | [Komputer](screenshots/v0.2.0/1366-about.jpg) | [Pion](screenshots/v0.2.0/390-about.jpg) | [Poziom](screenshots/v0.2.0/844-about.jpg) |
+| Jak grać | [Komputer](screenshots/v0.2.0/1366-help.jpg) | [Pion](screenshots/v0.2.0/390-help.jpg) | [Poziom](screenshots/v0.2.0/844-help.jpg) |
+| Ustawienia | [Komputer](screenshots/v0.2.0/1366-settings.jpg) | [Pion](screenshots/v0.2.0/390-settings.jpg) | [Poziom](screenshots/v0.2.0/844-settings.jpg) |
+| Wybór psa | [Komputer](screenshots/v0.2.0/1366-choose.jpg) | [Pion](screenshots/v0.2.0/390-choose.jpg) | [Poziom](screenshots/v0.2.0/844-choose.jpg) |
+| Quiz ras | [Komputer](screenshots/v0.2.0/1366-breed-quiz.jpg) | [Pion](screenshots/v0.2.0/390-breed-quiz.jpg) | [Poziom](screenshots/v0.2.0/844-breed-quiz.jpg) |
+| Plac PawTown | [Komputer](screenshots/v0.2.0/1366-plaza.jpg) | [Pion](screenshots/v0.2.0/390-plaza.jpg) | [Poziom](screenshots/v0.2.0/844-plaza.jpg) |
+| Przewodnik | [Komputer](screenshots/v0.2.0/1366-guide.jpg) | [Pion](screenshots/v0.2.0/390-guide.jpg) | [Poziom](screenshots/v0.2.0/844-guide.jpg) |
+| Drzwi kawiarni | [Komputer](screenshots/v0.2.0/1366-door.jpg) | [Pion](screenshots/v0.2.0/390-door.jpg) | [Poziom](screenshots/v0.2.0/844-door.jpg) |
+| Kawiarnia Biscuita | [Komputer](screenshots/v0.2.0/1366-cafe.jpg) | [Pion](screenshots/v0.2.0/390-cafe.jpg) | [Poziom](screenshots/v0.2.0/844-cafe.jpg) |
+| Zakup ciastka | [Komputer](screenshots/v0.2.0/1366-menu.jpg) | [Pion](screenshots/v0.2.0/390-menu.jpg) | [Poziom](screenshots/v0.2.0/844-menu.jpg) |
+| Plecak | [Komputer](screenshots/v0.2.0/1366-bag.jpg) | [Pion](screenshots/v0.2.0/390-bag.jpg) | [Poziom](screenshots/v0.2.0/844-bag.jpg) |
+| Użycie ciastka | [Komputer](screenshots/v0.2.0/1366-use.jpg) | [Pion](screenshots/v0.2.0/390-use.jpg) | [Poziom](screenshots/v0.2.0/844-use.jpg) |
+| Serwetka przy stoliku | [Komputer](screenshots/v0.2.0/1366-table.jpg) | [Pion](screenshots/v0.2.0/390-table.jpg) | [Poziom](screenshots/v0.2.0/844-table.jpg) |
+| Kanapa | [Komputer](screenshots/v0.2.0/1366-sofa.jpg) | [Pion](screenshots/v0.2.0/390-sofa.jpg) | [Poziom](screenshots/v0.2.0/844-sofa.jpg) |
+| Obserwatorium Kenza | [Komputer](screenshots/v0.2.0/1366-observatory.jpg) | [Pion](screenshots/v0.2.0/390-observatory.jpg) | [Poziom](screenshots/v0.2.0/844-observatory.jpg) |
+| Teleskop | [Komputer](screenshots/v0.2.0/1366-telescope.jpg) | [Pion](screenshots/v0.2.0/390-telescope.jpg) | [Poziom](screenshots/v0.2.0/844-telescope.jpg) |
+| Mapa gwiazd | [Komputer](screenshots/v0.2.0/1366-chart.jpg) | [Pion](screenshots/v0.2.0/390-chart.jpg) | [Poziom](screenshots/v0.2.0/844-chart.jpg) |
+| Model planet | [Komputer](screenshots/v0.2.0/1366-model.jpg) | [Pion](screenshots/v0.2.0/390-model.jpg) | [Poziom](screenshots/v0.2.0/844-model.jpg) |
+| Profil i znajomości | [Komputer](screenshots/v0.2.0/1366-profile.jpg) | [Pion](screenshots/v0.2.0/390-profile.jpg) | [Poziom](screenshots/v0.2.0/844-profile.jpg) |
+| Czat z Kenzem | [Komputer](screenshots/v0.2.0/1366-chat.jpg) | [Pion](screenshots/v0.2.0/390-chat.jpg) | [Poziom](screenshots/v0.2.0/844-chat.jpg) |
+| AstroQuiz | [Komputer](screenshots/v0.2.0/1366-quiz.jpg) | [Pion](screenshots/v0.2.0/390-quiz.jpg) | [Poziom](screenshots/v0.2.0/844-quiz.jpg) |
+| Odpowiedź Kenza | [Komputer](screenshots/v0.2.0/1366-feedback.jpg) | [Pion](screenshots/v0.2.0/390-feedback.jpg) | [Poziom](screenshots/v0.2.0/844-feedback.jpg) |
+| Wynik rundy | [Komputer](screenshots/v0.2.0/1366-result.jpg) | [Pion](screenshots/v0.2.0/390-result.jpg) | [Poziom](screenshots/v0.2.0/844-result.jpg) |
+| Piłka w parku | [Komputer](screenshots/v0.2.0/1366-ball.jpg) | [Pion](screenshots/v0.2.0/390-ball.jpg) | [Poziom](screenshots/v0.2.0/844-ball.jpg) |
+| Początek Bone Hunt | [Komputer](screenshots/v0.2.0/1366-hunt.jpg) | [Pion](screenshots/v0.2.0/390-hunt.jpg) | [Poziom](screenshots/v0.2.0/844-hunt.jpg) |
+| Wskazówka w parku | [Komputer](screenshots/v0.2.0/1366-park.jpg) | [Pion](screenshots/v0.2.0/390-park.jpg) | [Poziom](screenshots/v0.2.0/844-park.jpg) |
+| Odkrycie pierwszej kości | [Komputer](screenshots/v0.2.0/1366-bone.jpg) | [Pion](screenshots/v0.2.0/390-bone.jpg) | [Poziom](screenshots/v0.2.0/844-bone.jpg) |
+| Ukończenie Bone Hunt | [Komputer](screenshots/v0.2.0/1366-won.jpg) | [Pion](screenshots/v0.2.0/390-won.jpg) | [Poziom](screenshots/v0.2.0/844-won.jpg) |
+
+---
+
+# Archiwum · PawTown 0.1.1 · 18 grudnia 2026
 
 ## Sprint 02 · stan do odbioru
 

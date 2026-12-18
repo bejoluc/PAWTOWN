@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ArrowLeft, Check, PawPrint, Sparkles } from 'lucide-react'
 import { breedIds, breeds, type Breed } from './breeds'
-import { type Profile, validName } from './save'
+import { createProfile, type Profile, validName } from './save'
 import { personalityQuestions, recommendBreed } from './quiz'
 import { Panel } from './Panels'
 
@@ -29,7 +29,7 @@ export function Chooser({ profile, done, close }: Props) {
       } else answer(next)
     }
     return (
-      <Panel key="quiz" title="Jaki z ciebie pies?" close={() => answer(null)}>
+      <Panel key="quiz" variant="compact survey" title="Jaki z ciebie pies?" close={() => answer(null)}>
         <div className="progress">
           Pytanie {answers.length + 1} z {personalityQuestions.length}
           <progress value={answers.length + 1} max={personalityQuestions.length} />
@@ -89,7 +89,7 @@ export function Chooser({ profile, done, close }: Props) {
             setError(true)
             return
           }
-          done({ best: null, met: [], ...profile, breed: chosen, name: nickname })
+          done(profile ? { ...profile, breed: chosen, name: nickname } : createProfile(nickname, chosen))
         }}
       >
         <label htmlFor="nickname">Pseudonim</label>

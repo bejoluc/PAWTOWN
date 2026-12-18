@@ -4,7 +4,7 @@ Błażej rozwija przeglądarkową grę o psim miasteczku dla dorosłych. Rozmawi
 
 ## Granice pracy
 
-- Pierwsza sesja kończy się na Fazie 1. Jedna lokalna mapa, osiem ras, trzej oznaczeni NPC, AstroQuiz i zapis w przeglądarce. Nie rozpoczynaj integracji usług ani multiplayera bez oceny i decyzji Błażeja.
+- Błażej zatwierdził lokalny Sprint 03 w Fazie 2. Plac, kawiarnia, obserwatorium, osiem ras, trzej oznaczeni NPC, oskryptowany czat, AstroQuiz, Bone Hunt, lokalna ekonomia i zapis w przeglądarce. Nie rozpoczynaj integracji usług ani multiplayera bez oceny i decyzji Błażeja.
 - Samodzielnie realizuj bezpieczne zmiany lokalne, instalację zależności projektu i testy. Bez zgody właściciela nie publikuj, nie twórz zasobów zdalnych, nie płać, nie konfiguruj płatnych API, nie instaluj globalnie, nie zmieniaj systemu ani gałęzi, nie rób commitów ani pushy. Uzgadniaj czynności destrukcyjne, zewnętrzne i istotne zmiany zakresu.
 - Nie kopiuj cudzych gier ani zasobów. Zachowuj własny charakter Kenza, widoczne oznaczenia NPC, możliwość gry bez kluczy API oraz oszczędne użycie danych. Rejestruj źródła i licencje w [ASSETS.md](docs/ASSETS.md). Nie twórz fikcyjnych graczy ani liczników aktywności.
 

@@ -1,4 +1,4 @@
-import type { World } from './world'
+import type { Walk } from './walk'
 
 const directions: Record<string, [number, number]> = {
   ArrowUp: [0, -1],
@@ -11,7 +11,7 @@ const directions: Record<string, [number, number]> = {
   KeyA: [-1, 0],
 }
 
-export function listen(world: World, blocked: () => boolean) {
+export function listen(walk: Walk, blocked: () => boolean) {
   const held = new Set<string>()
   const down = (e: KeyboardEvent) => {
     if (blocked() || e.altKey || e.metaKey || e.ctrlKey || e.repeat || e.isComposing) return
@@ -20,9 +20,9 @@ export function listen(world: World, blocked: () => boolean) {
       e.target.closest('input, textarea, select, [contenteditable], dialog')
     )
       return
-    if (e.code === 'KeyE' && world.nearby) {
+    if (e.code === 'KeyE' && walk.nearby) {
       held.clear()
-      world.approach(world.nearby)
+      walk.interact(walk.nearby)
     }
     if (Object.hasOwn(directions, e.code)) {
       e.preventDefault()
@@ -33,7 +33,7 @@ export function listen(world: World, blocked: () => boolean) {
   const reset = () => held.clear()
   function interrupt() {
     reset()
-    world.stop()
+    walk.stop()
   }
   function onVisibilityChange() {
     if (document.hidden) interrupt()

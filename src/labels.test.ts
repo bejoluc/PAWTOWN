@@ -1,10 +1,19 @@
 import { it, expect } from 'vitest'
-import { arrangeLabels } from './labels'
+import { arrangeLabels, placeMarker } from './labels'
 import type { Rect } from './world'
 
 function separate(a: Rect, b: Rect) {
   return a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y
 }
+it('keeps indoor markers within reach beside the guide and the resident', () => {
+  const guide = { x: 236, y: 12, width: 170, height: 42 }
+  const host = { x: 257, y: 116, width: 75, height: 65 }
+  const button = placeMarker(284, 55, 568, 320, [guide], [host])
+  expect(separate(button, guide)).toBe(true)
+  expect(separate(button, host)).toBe(true)
+  expect(button.y).toBeGreaterThan(0)
+  expect(placeMarker(150, 520, 568, 320, [], []).y).toBe(269)
+})
 it('keeps long player names separate from NPCs and HUD after landscape rotation', () => {
   const dogs = [
     { x: 252, y: 120, width: 64, height: 60, tagWidth: 150, tagHeight: 29 },
@@ -35,4 +44,15 @@ it('fits a clipped name in the viewport at the side of the map', () => {
   )
   expect(tag.x).toBe(7)
   expect(tag.y).toBe(176)
+})
+
+it('leaves the face of a resident visible between the guide and the hunt hint', () => {
+  const kenzo = { x: 572, y: -8, width: 68, height: 78, tagWidth: 98, tagHeight: 32 }
+  const hud = [
+    { x: 333, y: 14, width: 176, height: 42 },
+    { x: 683, y: 14, width: 146, height: 44 },
+    { x: 244, y: 80, width: 356, height: 36 },
+  ]
+  const [name] = arrangeLabels([kenzo], 844, 390, hud)
+  for (const other of [kenzo, ...hud]) expect(separate(name, other)).toBe(true)
 })

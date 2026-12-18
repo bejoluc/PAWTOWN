@@ -1,0 +1,96 @@
+.conversation .script-note {
+  color: #745543;
+  font-size: 13px;
+}
+.conversation .player-line {
+  color: #19527c;
+  font-size: 15px;
+  max-height: 3lh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.conversation .speech img {
+  flex-shrink: 0;
+}
+.conversation .chat,
+.chat-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.conversation .chat {
+  margin-top: 15px;
+}
+.chat input:not([type]) {
+  padding: 8px 13px;
+  min-height: 44px;
+}
+.chat .secondary {
+  min-height: 44px;
+  width: auto;
+  color: #21476b;
+  background: #e5f4ff;
+  border-color: #b5d3e4;
+  box-shadow: 0 3px #a0c4dd;
+  padding: 7px 15px;
+}
+.chat .secondary:disabled {
+  cursor: default;
+  color: #577188;
+  box-shadow: none;
+}
+.conversation .chat-actions {
+  justify-content: center;
+}
+.conversation .chat-actions .text-button {
+  margin-inline: 0;
+}
+@media (max-width: 540px), (max-height: 460px) {
+  .conversation .chat {
+    margin-top: 10px;
+    gap: 7px;
+  }
+  .chat .secondary {
+    padding: 6px;
+    width: 44px;
+  }
+  .chat .secondary span {
+    display: none;
+  }
+  .conversation .chat-actions .text-button {
+    font-size: 14px;
+    gap: 4px;
+    padding-block: 4px;
+  }
+  .conversation .script-note {
+    font-size: 12px;
+  }
+}
+@media (max-width: 365px) {
+  .chat-actions svg {
+    display: none;
+  }
+  .conversation .responses .secondary {
+    min-width: 0;
+    flex: 1;
+    padding: 4px;
+  }
+  .conversation .speech p {
+    font-size: 15px;
+  }
+}
+@media (orientation: landscape) and (max-height: 360px) {
+  .conversation .responses {
+    gap: 8px;
+  }
+  .conversation .responses .primary {
+    flex: 1.5;
+    font-size: 14px;
+    padding-inline: 5px;
+  }
+  .conversation .speech p {
+    margin-block: 2px;
+    line-height: 1.25;
+  }
+}

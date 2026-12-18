@@ -69,40 +69,37 @@ export function Panel({
 
 export function Help({ close }: { close: () => void }) {
   return (
-    <Panel close={close} title="Jak grać?">
+    <Panel close={close} variant="compact help" title="Jak grać?">
       <div className="tip">
         <Footprints />
         <div>
           <strong>Ruszaj na spacer</strong>
           <p>
-            Dotknij miejsca na mapie albo kliknij je myszą. Możesz też chodzić strzałkami lub klawiszami
-            WASD. Gwiazdki wskazują obiekty do obejrzenia.
+            Wskaż cel lub użyj strzałek albo WASD. Naciśnij nazwę lokacji u góry, aby wybrać cel w
+            przewodniku.
           </p>
         </div>
       </div>
       <div className="tip">
         <MessageCircle />
         <div>
-          <strong>Poznaj mieszkańców</strong>
+          <strong>Poznaj sąsiadów</strong>
           <p>
-            Wybierz psa z oznaczeniem NPC, by do niego podejść i porozmawiać. Z bliska działa też klawisz
-            E. Esc zamyka okno.
+            Dotknij psa z etykietą NPC, aby porozmawiać. Z bliska działa też klawisz E. Esc zamyka okno.
           </p>
         </div>
       </div>
       <div className="tip">
         <Orbit />
         <div>
-          <strong>Zagraj w AstroQuiz</strong>
+          <strong>Zdobądź monety</strong>
           <p>
-            Znajdź Kenza przy obserwatorium. Za pierwsze 4 poprawne odpowiedzi w jednej rundzie
-            dostaniesz 20 monet.
+            Za wynik od 4/6 w AstroQuizie dostaniesz 20 monet, a za trzy kości w Bone Hunt 12. Każdą
+            nagrodę odbierzesz raz.
           </p>
         </div>
       </div>
-      <p className="small">
-        W profilu w lewym górnym rogu znajdziesz listę mieszkańców. Postęp zostaje w tej przeglądarce.
-      </p>
+      <p className="small">Kup przysmak w kawiarni. Saldo otwiera plecak, a portret psa listę NPC.</p>
       <button className="primary" onClick={close}>
         Rozumiem
       </button>
@@ -133,7 +130,7 @@ export function SettingsPanel({
 }: SettingsProps) {
   const [confirm, setConfirm] = useState(false)
   return (
-    <Panel close={close} title="Ustawienia">
+    <Panel close={close} variant="compact" title="Ustawienia">
       <label className="setting">
         Efekty dźwiękowe
         <input
@@ -171,8 +168,8 @@ export function SettingsPanel({
         ) : (
           <>
             <p role="alert">
-              Usunąć profil, spotkania, rekord i monety z tej przeglądarki? Tej czynności nie da się
-              cofnąć.
+              Usunąć profil, znajomości, rekord, monety i plecak z tej przeglądarki? Tej czynności nie da
+              się cofnąć.
             </p>
             <div className="row">
               <button className="secondary" onClick={() => setConfirm(false)}>

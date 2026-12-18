@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { astroQuestions, ASTRO_ROUND_SIZE } from '../src/quiz'
 import { profileKey, preferencesKey } from '../src/save'
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
@@ -32,12 +33,19 @@ async function enter(page: Page) {
 
 async function playRound(page: Page) {
   await button(page, 'Zagraj w AstroQuiz').click()
-  for (const answer of ['Mars', 'Jowisz', 'Saturn', 'Uran', 'Wenus', 'Tytan']) {
-    await button(page, answer).click()
-    await expect(page.getByRole('status')).toContainText('Zgadza się')
-    await button(page, answer === 'Tytan' ? 'Zobacz wynik' : 'Dalej').click()
+  const prompts = new Set<string>()
+  for (let i = 0; i < ASTRO_ROUND_SIZE; i++) {
+    const prompt = await page.locator('.astro h3').innerText()
+    const question = astroQuestions.find((q) => q.prompt === prompt)
+    if (!question) throw new Error('Unknown AstroQuiz prompt: ' + prompt)
+    prompts.add(prompt)
+    await button(page, question.options[question.correct]).click()
+    await expect(page.locator('.astro .feedback')).toContainText('Zgadza się')
+    await button(page, i === ASTRO_ROUND_SIZE - 1 ? 'Zobacz wynik' : 'Dalej').click()
   }
+  expect(prompts.size).toBe(ASTRO_ROUND_SIZE)
   await expect(page.getByText('Wynik 6 / 6')).toBeVisible()
+  return prompts
 }
 
 test('choose a breed after a quiz, validate name, move and meet the guide', async ({ page }) => {
@@ -81,19 +89,31 @@ test('win once, reload and repeat without doubling coins, edit and erase', async
   await button(page, 'Rozmowa · Kenzo (NPC)').click()
   await playRound(page)
   await expect(page.getByText('+20 monet')).toBeVisible()
+  await button(page, 'Zakończ quiz').click()
+  await expect(page.locator('.balance')).toHaveText('20')
   await page.reload()
   await button(page, 'Kontynuuj').click()
   await expect(page.locator('.balance')).toHaveText('20')
   await button(page, 'Rozmowa · Kenzo (NPC)').click()
-  await playRound(page)
+  const secondRound = await playRound(page)
   await expect(page.getByText('Nagroda już odebrana')).toBeVisible()
-  await button(page, 'Wróć na plac').click()
+  await button(page, 'Zagraj ponownie').click()
+  await expect(page.locator('.astro .progress')).toContainText('1 / 6')
+  expect(secondRound.has(await page.locator('.astro h3').innerText())).toBe(false)
+  await page.keyboard.press('Escape')
   await expect(page.locator('.balance')).toHaveText('20')
   await button(page, 'Mój profil').click()
   await button(page, 'Zmień postać').click()
   await button(page, 'Husky').click()
   await button(page, 'Zapisz').click()
-  expect(await saved(page)).toEqual({ name: 'Łatka', breed: 'husky', best: 6, met: ['kenzo'] })
+  expect(await saved(page)).toMatchObject({
+    name: 'Łatka',
+    breed: 'husky',
+    best: 6,
+    met: ['kenzo'],
+    balance: 20,
+    rewards: { astro: true, bones: false },
+  })
   await button(page, 'Ustawienia').click()
   await button(page, 'Usuń lokalny profil').click()
   await button(page, 'Anuluj').click()

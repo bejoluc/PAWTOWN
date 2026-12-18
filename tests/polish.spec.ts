@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { astroQuestions } from '../src/quiz'
 
 const npc = (p: Page) => p.locator('[data-dog="kenzo"]')
 const nameplate = (p: Page) => p.locator('[data-dog="player"]')
@@ -98,14 +99,19 @@ test('keyboard returns to the opener and advances through AstroQuiz', async ({ p
   await page.keyboard.press('Tab')
   await page.keyboard.press('Enter')
   await expect(page.locator('.astro h3')).toBeFocused()
+  const prompt = await page.locator('.astro h3').innerText()
+  const first = astroQuestions.find((q) => q.prompt === prompt)
+  if (!first) throw new Error('Unknown AstroQuiz prompt: ' + prompt)
   await page.keyboard.press('Tab')
   await page.keyboard.press('Space')
-  await expect(page.getByRole('status')).toContainText('Mars')
+  await expect(page.locator('.astro .feedback')).toContainText(first.comment)
+  await expect(page.locator('.astro .correct')).toHaveText(first.options[first.correct])
   await page.keyboard.press('Tab')
   await expect(button(page, 'Dalej')).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.locator('.astro h3')).toBeFocused()
-  await expect(page.locator('.astro h3')).toContainText('największa')
+  await expect(page.locator('.astro .progress')).toContainText('2 / 6')
+  await expect(page.locator('.astro h3')).not.toHaveText(prompt)
   await page.keyboard.press('Escape')
   await expect(page.locator('dialog')).toHaveCount(0)
 })
@@ -121,12 +127,16 @@ test('preserve 0.1.0 progress and keep the mascot independent of player breed', 
   await expect(page.locator('.speech img')).toHaveAttribute('src', '/npcs/kenzo.webp')
   await expect(page.locator('.speech img')).toHaveJSProperty('naturalWidth', 320)
   await button(page, 'Zagraj w AstroQuiz').click()
-  await button(page, 'Mars').click()
+  await page.locator('.astro .options button').first().click()
   await expect(page.locator('.feedback img')).toHaveAttribute('src', '/npcs/kenzo.webp')
   await page.keyboard.press('Escape')
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pawtown.profile.v1')!))).toEqual({
+  expect(
+    await page.evaluate(() => JSON.parse(localStorage.getItem('pawtown.profile.v1')!)),
+  ).toMatchObject({
     ...old,
     met: ['mochi', 'kenzo'],
+    balance: 20,
+    rewards: { astro: true, bones: false },
   })
 })
 

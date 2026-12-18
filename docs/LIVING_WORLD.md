@@ -1,6 +1,8 @@
-# Living World · projekt Sprintu 03
+# Living World · archiwalna propozycja po Sprincie 02
 
-Propozycja v0.2.0 do oceny Błażeja. Stan v0.1.x opisano w [NPC_SYSTEM](NPC_SYSTEM.md). Celem jest jeden spacer, podczas którego gracz zauważa zmiany w miasteczku, czyta rozmowę mieszkańców i rozwiązuje zagadkę Kenza. Całość ma działać lokalnie, bez modelu i kluczy API.
+**Materiał historyczny.** Błażej zatwierdził inny zakres Sprintu 03. Wersja 0.2.0 rozwija trzech NPC i dwie nowe mapy wnętrz. Aktualny stan opisują [raport](PROGRESS.md), [system NPC](NPC_SYSTEM.md) i [plan](ROADMAP.md). Poniższe kryteria i prompt dotyczą wcześniejszego pomysłu.
+
+Celem jest jeden spacer, podczas którego gracz zauważa zmiany w miasteczku, czyta rozmowę mieszkańców i rozwiązuje zagadkę Kenza. Całość ma działać lokalnie, bez modelu i kluczy API.
 
 ## Mieszkańcy i spotkania
 
@@ -49,6 +51,6 @@ Po ocenie czatu można przetestować lokalnego dostawcę wyłącznie do wariant�
 
 Użyć asynchronicznego adaptera wywoływanego po wysłaniu wiadomości. Wstępny budżet to jedno żądanie naraz, do sześciu na minutę, limit 3 s i 80 tokenów wyjściowych, bez ponowień i bez płatnych wywołań. Przy błędzie, limicie lub niepoprawnej odpowiedzi pokazać skrypt. Przy zamknięciu anulować żądanie i odrzucić spóźniony wynik. Przed włączeniem sprawdzić te przypadki na kontrolowanym dostawcy testowym.
 
-## Prompt do Sprintu 03
+## Archiwalny prompt z pierwotnej propozycji
 
 > Przeczytaj AGENTS.md, docs/PROGRESS.md, docs/NPC_SYSTEM.md i docs/LIVING_WORLD.md. Wdróż lokalny Sprint 03 v0.2.0 na jednej mapie. Zacznij od sześciu jawnie oznaczonych NPC, trzech pór i rozmów w parach. Dodaj oskryptowany czat, usuwalną pamięć oraz zadanie „Siódma gwiazda”. Zachowaj profile 0.1.x i nagrodę AstroQuizu. Sprawdź kryteria odbioru, zrzuty, wydajność i zaktualizuj dokumentację. Bez LLM, usług zewnętrznych, multiplayera, udostępniania serwera w sieci, publikacji, płatności, zmian gałęzi, commitów ani pushy.

@@ -1,13 +1,14 @@
 import Phaser from 'phaser'
 import { breedIds, type Breed } from './breeds'
 import { npcSprite } from './appearance'
-import { arrangeLabels, type Label } from './labels'
-import { landmarks, landmarkIds } from './plaza'
+import { arrangeLabels, placeMarker, type Label } from './labels'
+import { locations, spotIds } from './locations'
+import type { Walk, Interaction, WalkEvent } from './walk'
 import { listen } from './input'
 import { npcIds, type Actor, type World, type NpcId, type Rect } from './world'
 
 export interface Controls {
-  world: World
+  walk: Walk
   paused: boolean
   reduced: boolean
   breed: Breed
@@ -16,8 +17,8 @@ export interface Controls {
 interface Callbacks {
   ready: () => void
   failed: () => void
-  arrive: (id: NpcId) => void
-  proximity: (id: NpcId | null) => void
+  arrive: (id: WalkEvent) => void
+  proximity: (id: Interaction | null) => void
 }
 
 export function runScene(
@@ -26,17 +27,22 @@ export function runScene(
   controls: Controls,
   events: Callbacks,
 ) {
-  const { world } = controls
-  const places = landmarkIds.map((id) => ({
-    ...landmarks[id],
-    tag: labels.querySelector<HTMLElement>('[data-place="' + id + '"]')!,
-  }))
-  const input = listen(world, () => controls.paused)
+  const { walk } = controls
+  const places = new Map(
+    spotIds.map((id) => [id, labels.querySelector<HTMLElement>('[data-place="' + id + '"]')!]),
+  )
+  const input = listen(walk, () => controls.paused)
   let needsLayout = true
   const observer = new ResizeObserver(() => {
     needsLayout = true
   })
   observer.observe(labels)
+  // React inserts and updates HUD text on proximity and activity changes.
+  // Ignore style attributes, which the scene writes on every frame.
+  const hudChanges = new MutationObserver(() => {
+    needsLayout = true
+  })
+  hudChanges.observe(host.parentElement!, { childList: true, characterData: true, subtree: true })
   let active = true
   class Village extends Phaser.Scene {
     private landscape!: Phaser.GameObjects.Container
@@ -53,9 +59,10 @@ export function runScene(
     private water!: Phaser.GameObjects.Graphics
     private target!: Phaser.GameObjects.Arc
     private timeInTown = 0
-    private last: NpcId | null = null
+    private last: Interaction | null = null
+    private current: World | null = null
+    private backdrop!: Phaser.GameObjects.Image
     private hud: DOMRect[] = []
-    private prompt: Element | null = null
     private failed = false
 
     preload() {
@@ -63,7 +70,7 @@ export function runScene(
         this.failed = true
         if (active) events.failed()
       })
-      this.load.image('plaza', '/plaza.webp')
+      for (const room of Object.values(locations)) this.load.image(room.id, room.texture)
       const textures = new Map<string, string>(breedIds.map((id) => [id, '/dogs/' + id + '.webp']))
       for (const id of npcIds) {
         const { key, url } = npcSprite(id)
@@ -74,7 +81,8 @@ export function runScene(
     create() {
       if (!active || this.failed) return
       this.landscape = this.add.container()
-      this.landscape.add(this.add.image(0, 0, 'plaza').setOrigin(0, 0))
+      this.backdrop = this.add.image(0, 0, walk.room.id).setOrigin(0, 0).setDepth(-200)
+      this.landscape.add(this.backdrop)
       this.water = this.add.graphics()
       this.target = this.add
         .circle(0, 0, 17, 0xfff7ab, 0.4)
@@ -89,10 +97,10 @@ export function runScene(
         this.landscape.add([shadow, sprite])
         this.dogs.push({ actor, tag, sprite, shadow, id, size, tagWidth: 0, tagHeight: 0 })
       }
-      dog(world.player, controls.breed, 'player', 109)
+      dog(walk.world.player, controls.breed, 'player', 109)
       for (const id of npcIds) {
         const { key, size } = npcSprite(id)
-        dog(world.npcs[id], key, id, size)
+        dog(walk.world.npcs[id], key, id, size)
       }
       this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
         if (controls.paused || pointer.rightButtonDown()) return
@@ -102,53 +110,71 @@ export function runScene(
         const dog = this.dogs.find(
           ({ id, actor, size }) =>
             id !== 'player' &&
+            walk.world.present(id) &&
             Math.abs(actor.x - point.x) < size * 0.45 &&
             point.y >= actor.y - size &&
             point.y <= actor.y,
         )
-        if (dog && dog.id !== 'player') world.approach(dog.id)
-        else world.goTo(point)
+        const object = walk.room.spots.find(
+          ({ hitArea: r }) =>
+            r &&
+            point.x >= r.x &&
+            point.x <= r.x + r.width &&
+            point.y >= r.y &&
+            point.y <= r.y + r.height,
+        )
+        if (dog && dog.id !== 'player') walk.visit(dog.id)
+        else if (object) walk.interact(object.id)
+        else walk.goTo(point)
       })
       events.ready()
     }
     update(_time: number, delta: number) {
       if (!active || !this.landscape) return
-      if (controls.paused) input.reset()
+      if (controls.paused || document.hidden) input.reset()
       else {
         this.timeInTown += Math.min(delta, 100)
-        const next = world.update(delta / 1000, input.vector())
+        const next = walk.update(delta / 1000, input.vector())
         if (next) events.arrive(next)
-        const near = world.nearby
+        const near = walk.nearby
         if (this.last !== near) {
           this.last = near
           events.proximity(near)
         }
       }
-      const { width, height } = this.scale
-      const scale = Math.max(width / 1536, height / 1024, Math.min(0.82, height / 575))
-      const left = Phaser.Math.Clamp(width / 2 - world.player.x * scale, width - 1536 * scale, 0)
-      const top = Phaser.Math.Clamp(height * 0.55 - world.player.y * scale, height - 1024 * scale, 0)
-      this.landscape.setPosition(left, top).setScale(scale)
-      const placeBounds: Rect[] = []
-      for (const { x, y, tag } of places) {
-        const px = left + x * scale
-        const py = top + y * scale
-        const show = px >= 0 && px <= width && py >= 0 && py <= height
-        tag.style.visibility = show ? 'visible' : 'hidden'
-        if (!show) continue
-        const bounds = { x: Math.round(px - 22), y: Math.round(py - 22), width: 44, height: 44 }
-        placeBounds.push(bounds)
-        tag.style.transform = 'translate3d(' + bounds.x + 'px,' + bounds.y + 'px,0)'
+      const { room, world } = walk
+      if (this.current !== world) {
+        this.current = world
+        this.backdrop.setTexture(room.id)
+        for (const dog of this.dogs) dog.actor = dog.id === 'player' ? world.player : world.npcs[dog.id]
+        for (const tag of places.values()) tag.style.visibility = 'hidden'
+        needsLayout = true
       }
+      const { width, height } = this.scale
+      const indoors = room.id !== 'plaza'
+      const scale = Math.max(
+        width / room.width,
+        height / room.height,
+        Math.min(0.82, height / (indoors ? 790 : 575)),
+      )
+      const left = Phaser.Math.Clamp(width / 2 - world.player.x * scale, width - room.width * scale, 0)
+      const focus = indoors ? 0.745 : 0.55
+      const top = Phaser.Math.Clamp(
+        height * focus - world.player.y * scale,
+        height - room.height * scale,
+        0,
+      )
+      this.landscape.setPosition(left, top).setScale(scale)
       const t = controls.reduced ? 0 : this.timeInTown / 1000
       const goal = world.destination
       this.target.setVisible(!!goal)
       if (goal) this.target.setPosition(goal.x, goal.y).setScale(1 + 0.12 * Math.sin(6 * t))
-      const prompt = host.parentElement?.querySelector('.prompt') ?? null
-      if (needsLayout || prompt !== this.prompt) {
-        this.prompt = prompt
-        this.hud = Array.from(host.closest('main')!.querySelectorAll('.stats,.tools,.prompt'), (el) =>
-          el.getBoundingClientRect(),
+      if (needsLayout) {
+        this.hud = Array.from(
+          host
+            .closest('main')!
+            .querySelectorAll('.stats,.tools,.prompt,.guide,.hunt-counter,.welcome-npc'),
+          (el) => el.getBoundingClientRect(),
         )
         for (const dog of this.dogs) {
           dog.tagWidth = dog.tag.offsetWidth
@@ -157,7 +183,14 @@ export function runScene(
         needsLayout = false
       }
       const visible: Array<Label & { tag: HTMLElement }> = []
-      this.dogs.forEach(({ actor, sprite, shadow, tag, size, tagWidth, tagHeight }, i) => {
+      this.dogs.forEach(({ id, actor, sprite, shadow, tag, size, tagWidth, tagHeight }, i) => {
+        const present = id === 'player' || world.present(id)
+        sprite.setVisible(present)
+        shadow.setVisible(present)
+        if (!present) {
+          tag.style.visibility = 'hidden'
+          return
+        }
         const { x, y, moving, facing } = actor
         if (i === 0 && sprite.texture.key !== controls.breed) sprite.setTexture(controls.breed)
         const stride = moving ? Math.sin(15 * t) : 0
@@ -186,7 +219,22 @@ export function runScene(
             tagHeight,
           })
       })
-      const arranged = arrangeLabels(visible, width, height, [...this.hud, ...placeBounds])
+      const occupied: Rect[] = [...this.hud]
+      const bone = walk.bone
+      if (!bone) places.get('bone')!.style.visibility = 'hidden'
+      for (const { id, marker } of bone ? [...room.spots, bone] : room.spots) {
+        const tag = places.get(id)!
+        const px = left + marker.x * scale
+        const py = top + marker.y * scale
+        // Keep the way back accessible even when the camera crops the threshold.
+        const show = id === 'exit' || (px >= 0 && px <= width && py >= 0 && py <= height)
+        tag.style.visibility = show ? 'visible' : 'hidden'
+        if (!show) continue
+        const bounds = placeMarker(px, py, width, height, occupied, visible)
+        occupied.push(bounds)
+        tag.style.transform = 'translate3d(' + bounds.x + 'px,' + bounds.y + 'px,0)'
+      }
+      const arranged = arrangeLabels(visible, width, height, occupied)
       arranged.forEach(({ x, y }, i) => {
         visible[i].tag.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)'
       })
@@ -196,7 +244,7 @@ export function runScene(
 
     private ambient(t: number) {
       const g = this.water.clear()
-      if (!t) return
+      if (!t || walk.room.id !== 'plaza') return
       // Sunlight on the pond, steam above the cafe and seeds over the lawn.
       for (let i = 0; i < 11; i++) {
         const a = Math.sin(t * 2.7 + i * 19)
@@ -232,6 +280,7 @@ export function runScene(
   return () => {
     active = false
     observer.disconnect()
+    hudChanges.disconnect()
     input.dispose()
     game.destroy(true)
   }

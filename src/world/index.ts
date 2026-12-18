@@ -53,17 +53,34 @@ export class World {
     biscuit: patrol(65, 2.4),
     mochi: patrol(50, 3.2),
   }
+  private routes: WorldMap['stops']
   private path: Point[] = []
   private target: NpcId | null = null
 
   constructor(map: WorldMap) {
     this.map = map
+    this.routes = { ...map.stops }
     this.player = actor(map.spawn)
     this.npcs = {
-      kenzo: actor(map.stops.kenzo[0]),
-      biscuit: actor(map.stops.biscuit[0]),
-      mochi: actor(map.stops.mochi[0]),
+      kenzo: actor(map.stops.kenzo[0] ?? map.spawn),
+      biscuit: actor(map.stops.biscuit[0] ?? map.spawn),
+      mochi: actor(map.stops.mochi[0] ?? map.spawn),
     }
+  }
+
+  present(id: NpcId) {
+    return this.routes[id].length > 0
+  }
+
+  schedule(id: NpcId, stops: Point[]) {
+    const arriving = !this.present(id)
+    this.routes[id] = stops
+    const state = this.patrols[id]
+    state.path = []
+    state.wait = 0
+    state.index = stops.length - 1
+    if (arriving && stops.length) Object.assign(this.npcs[id], actor(stops[0]))
+    if (!stops.length && this.target === id) this.stop()
   }
 
   get destination(): Point | null {
@@ -73,7 +90,7 @@ export class World {
   get nearby(): NpcId | null {
     let nearest: NpcId | null = null
     for (const id of npcIds) {
-      if (!this.canTalk(id)) continue
+      if (!this.present(id) || !this.canTalk(id)) continue
       if (!nearest || distance(this.player, this.npcs[id]) < distance(this.player, this.npcs[nearest])) {
         nearest = id
       }
@@ -91,6 +108,7 @@ export class World {
   }
 
   approach(id: NpcId) {
+    if (!this.present(id)) return
     this.goTo(this.npcs[id])
     this.target = id
   }
@@ -116,7 +134,7 @@ export class World {
     }
     const dx = this.player.x - previousX
     const dy = this.player.y - previousY
-    for (const id of npcIds) this.updateResident(id, dt, dx, dy)
+    for (const id of npcIds) if (this.present(id)) this.updateResident(id, dt, dx, dy)
     if (this.target && this.canTalk(this.target)) {
       const id = this.target
       this.stop()
@@ -174,7 +192,7 @@ export class World {
   private updatePatrol(id: NpcId, dt: number) {
     const npc = this.npcs[id]
     const state = this.patrols[id]
-    const stops = this.map.stops[id]
+    const stops = this.routes[id]
     npc.moving = false
     // A selected resident waits for the player instead of walking out of reach.
     if (this.target === id || stops.length < 2) return

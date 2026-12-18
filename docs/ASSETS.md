@@ -7,6 +7,9 @@ Pliki w `public/` działają lokalnie. Podczas gry przeglądarka nie łączy si�
 | `kenzo.webp`, `morning.webp`, `valley.webp` | Tymczasowy Kenzo i panorama PawTown w trzech proporcjach. Wbudowane narzędzie OpenAI ImageGen, 17.12.2026. |
 | `pawtown.webp` | Oryginalny logotyp z przezroczystością, ta sama sesja ImageGen. |
 | `plaza.webp` | Mapa 1536 × 1024, ta sama sesja. Druga wersja ma otwarte wejście do parku. |
+| [cafe.webp](../public/cafe.webp) | Kawiarnia Biscuita, 581 460 B. OpenAI ImageGen, 18.12.2026. |
+| [observatory.webp](../public/observatory.webp) | Obserwatorium Kenza, 692 430 B. OpenAI ImageGen, 18.12.2026. |
+| Szkic Wielkiego Wozu, serwetka, piłka, planety i ich orbity | Kod projektu w [Activities.tsx](../src/Activities.tsx) i [activities.css](../src/activities.css), SVG, CSS, ikony Lucide i kadry z własnych plansz. Model planet jest ilustracją bez zachowanej skali. |
 | `dogs/*.webp` | Osiem postaci z przezroczystego arkusza ImageGen. Wyodrębnione do osobnych plików 288 × 288. Kolejność ras w [breeds.ts](../src/breeds.ts). |
 | Animacje, cienie i efekty dźwiękowe | Kod projektu, Phaser, CSS i Web Audio. Brak próbek audio. |
 | Nunito Variable | Lokalny pakiet `@fontsource-variable/nunito`, SIL OFL 1.1. |
@@ -18,6 +21,28 @@ Wyniki generowania powstały z opisu, bez zdjęć właściciela i materiałów c
 [Informacje o prawach i licencjach dystrybucyjnych](../public/THIRD_PARTY_NOTICES.txt) trafiają także do buildu. Przed komercyjną publikacją potwierdzić warunki wykorzystania wyników generowania dla konta właściciela i sprawdzić nazwę oraz znak graficzny. Żadnej grafiki nie oznaczono jako domeny publicznej.
 
 ## Prompty ImageGen
+
+### Sprint 03 · wnętrza · 18.12.2026
+
+Wbudowane narzędzie OpenAI ImageGen otrzymało [plac PawTown](../public/plaza.webp) jako wzorzec stylistyczny obu nowych plansz. Oryginał zachowano. Każda plansza ma 1536 × 1024 px. Lokalny sharp 0.35.6 wyeksportował WebP z jakością 90. W grze obrazy są nieruchomym tłem. [Definicje lokacji](../src/locations.ts) opisują osobno miejsca osiągalne dla psa, przeszkody i interaktywne fragmenty obrazów. Nie dodano zależności wykonawczych. Warunki wykorzystania wyników generowania należy potwierdzić przed publikacją tak samo jak przy pozostałych ilustracjach.
+
+Wspólna część opisu obu wnętrz
+
+```text
+Use the reference image of PawTown plaza for art style only. Make a completely new full-bleed INTERIOR gameplay map for the same game, landscape 3:2, 1536 by 1024. Same high, nearly top-down 3/4 orthographic camera with parallel verticals and horizontal back wall. Absolutely no outside or sky around the edges. Warm expressive rich storybook ink, clean dark fine outlines and painterly cel shading like the original, luscious colors, cozy inviting. Beautiful finish of a premium 2D RPG environment. No characters or animals, no people, no interface, no lettering or numbers, no logos, no labels. The actual FLOOR is the main subject: give the player a very large uncluttered open walking space throughout the center of the image, the middle 54% of width from y=36% to the bottom MUST remain wide open flat floor, beautifully textured but no objects. Furniture must hug perimeter. Camera looking DOWN. One clear exit at the VERY BOTTOM CENTER facing viewer: gap between two short walls with an inset horizontal wooden threshold and a cute woven welcome mat reaching inward.
+```
+
+Dalsza część opisu kawiarni
+
+```text
+Inside Biscuit's cheerful pastry cafe. Sunlit, buttery golden morning, strawberry red accents, honey colored timber, hanging plants, tiny white flowers, striped red-and-cream scalloped awning over the service area, charming golden paw details. Cozy windows with distant green sparkle. Along the TOP CENTER put one long low horizontal cherrywood pastry counter, its front edge at y=33%, with elegant glass display of golden STAR biscuits, croissants, a shiny vintage copper espresso machine and a cup of cappuccino, a little bell. Rear wall shelves with coffee cups. LEFT edge contains two small round cafe tables with cute gingham chairs and flower vases grouped along the wall. RIGHT edge has a lovely red upholstered sofa booth with a tiny table and lamp, and leafy potted plants on the margin. Peaceful soft sunlit shadows falling across the pale honey parquet open dancefloor. A very subtle inlaid paw print medallion made from wood at center. Charming lavish detail on perimeter, simple center.
+```
+
+Dalsza część opisu obserwatorium
+
+```text
+Inside Kenzo's magical astronomical observatory. Rich midnight indigo and ultramarine, luminous teal glass, polished warm brass and honey wood. Room is full of luminous warm highlights. Large arched galaxy windows in the top wall show a rich navy night sky full of stars. Hero object in the TOP CENTER is an ornate large functional brass refracting telescope with blue lens, pointed toward the sky, tilted diagonally on a wooden tripod and circular pedestal; fit the entire telescope and base within top 37% of image. LEFT side contains an antique writing table with a spread open luminous blue constellation sky chart and books in stacks, near bookshelves. RIGHT wall has a beautiful golden mechanical tabletop orrery with recognizable gold ringed Saturn and colorful planets and a floor lamp. A blue scarf with small gold stars drapes on a chair near edge. At the center of the light walnut parquet floor, a very large beautiful FLAT round inlaid cobalt blue and gold compass rose star mosaic, freely walkable. Warm light falling in patches across the floor. Cozy collections of books plants and lamps in corners. No floating objects above the playable floor.
+```
 
 ### Sprint 02 · `public/npcs/kenzo.webp`
 

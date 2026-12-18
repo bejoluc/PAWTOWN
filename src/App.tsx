@@ -141,7 +141,7 @@ export function App() {
         />
       )}
       {overlay === 'about' && (
-        <Panel title="O PawTown" close={close}>
+        <Panel variant="compact" title="O PawTown" close={close}>
           <img className="portrait" src={npcSprite('kenzo').url} alt="Kenzo" />
           <p>
             Witaj w miasteczku, gdzie każdy pies to osobny wszechświat. Kenzo czeka na placu z pierwszą
@@ -152,8 +152,8 @@ export function App() {
             z przygotowanymi dialogami.
           </p>
           <p>
-            Ilustracje powstały z pomocą OpenAI ImageGen. Krój pisma Nunito, ikony Lucide. Pytania
-            AstroQuiz opracowano na podstawie materiałów NASA Science.
+            Ilustracje powstały z pomocą OpenAI ImageGen. Krój pisma Nunito, ikony Lucide. Fakty w
+            AstroQuizie sprawdzono w NASA Science.
           </p>
         </Panel>
       )}

@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { npcSprite } from './appearance'
 import { Check, Orbit, Star, X } from 'lucide-react'
 import { Panel } from './Panels'
-import { astroQuestions, ASTRO_PASS_SCORE, ASTRO_REWARD, finishAstroQuiz } from './quiz'
+import { drawAstroRound, ASTRO_PASS_SCORE, ASTRO_REWARD, finishAstroQuiz } from './quiz'
 
 interface Props {
   rewarded: boolean
@@ -10,22 +10,23 @@ interface Props {
   complete: (score: number) => void
 }
 export function Astro({ rewarded, close, complete }: Props) {
+  const [round, setRound] = useState(() => drawAstroRound())
   const [answers, update] = useState<number[]>([])
   const [picked, pick] = useState<number | null>(null)
   const [result, show] = useState<ReturnType<typeof finishAstroQuiz> | null>(null)
-  const total = astroQuestions.length
-  const current = astroQuestions[answers.length]
+  const total = round.length
+  const current = round[answers.length]
   const heading = useRef<HTMLHeadingElement>(null)
   useLayoutEffect(() => {
     // The Next button disappears between rounds. Keep keyboard navigation inside the quiz.
     heading.current?.focus()
   }, [current, result])
-  const score = answers.filter((value, i) => value === astroQuestions[i].correct).length
+  const score = answers.filter((value, i) => value === round[i].correct).length
   function advance() {
     if (picked === null) return
     const next = [...answers, picked]
     if (next.length === total) {
-      const result = finishAstroQuiz(next, rewarded)
+      const result = finishAstroQuiz(round, next, rewarded)
       show(result)
       complete(result.score)
     } else {
@@ -54,11 +55,12 @@ export function Astro({ rewarded, close, complete }: Props) {
                 : 'Do nagrody brakuje ' + (ASTRO_PASS_SCORE - result.score) + ' pkt.'}
           </strong>
           <button className="primary" onClick={close}>
-            Wróć na plac
+            Zakończ quiz
           </button>
           <button
             className="text-button"
             onClick={() => {
+              setRound(drawAstroRound(round))
               show(null)
               update([])
               pick(null)
@@ -122,7 +124,7 @@ export function Astro({ rewarded, close, complete }: Props) {
                   <strong>
                     {picked === current.correct
                       ? 'Zgadza się!'
-                      : 'Prawidłowa odpowiedź to ' + current.options[current.correct] + '.'}
+                      : 'Prawidłowa odpowiedź to „' + current.options[current.correct] + '”.'}
                   </strong>
                   <p>{current.comment}</p>
                 </div>
